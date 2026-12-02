@@ -41,16 +41,16 @@ export function JsonLd({
           "@type": "Offer",
           itemOffered: {
             "@type": "Service",
-            name: "Online 1-on-1 Fitness Coaching",
-            description: "Personalized remote strength and progressive overload coaching.",
+            name: "One-to-One In-Home Personal Training",
+            description: "Bespoke personal strength training and body recomposition delivered directly to your home in Doha.",
           },
         },
         {
           "@type": "Offer",
           itemOffered: {
             "@type": "Service",
-            name: "In-Person Personal Training",
-            description: "Hands-on biomechanics and barbell technique in a private studio.",
+            name: "IFBB Elite Pro Posing & Technique",
+            description: "Specialist stage posing routines, core stabilization, and posture alignment coached in-home.",
           },
         },
       ],
@@ -75,8 +75,8 @@ export function JsonLd({
         "@type": "SportsActivityLocation",
         name: siteConfig.businessName,
       },
-      areaServed: ["Worldwide", "Local Studio"],
-      serviceType: "Fitness & Strength Coaching",
+      areaServed: ["Doha, Qatar"],
+      serviceType: "In-Home Fitness & Strength Personal Training",
     };
 
     return (

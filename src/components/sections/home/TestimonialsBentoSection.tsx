@@ -30,13 +30,41 @@ interface TestimonialsBentoSectionProps {
  * Background: Deep Burgundy (#4A1C21)
  * Asymmetric layout with star rating markers, quote copy, and client initials / avatars.
  */
+const DEFAULT_BENTO_TESTIMONIALS: TestimonialItem[] = [
+  {
+    id: "bento-1",
+    quote: "Having Judy come to my home has transformed my consistency. No West Bay traffic, no gym crowds—she brings all equipment and corrects every single rep.",
+    client_name: "Nour A.",
+    client_role: "In-Home Client • West Bay, Doha",
+  },
+  {
+    id: "bento-2",
+    quote: "As a busy mother, in-home training was the only realistic option. Judy's 1-on-1 sessions are motivating, empowering, and tailored to my recovery.",
+    client_name: "Reem K.",
+    client_role: "In-Home Strength Client • The Pearl",
+  },
+  {
+    id: "bento-3",
+    quote: "Her IFBB Elite Pro background shines in every detail. She knows female body mechanics and how to sculpt shoulders, glutes, and core safely.",
+    client_name: "Dana M.",
+    client_role: "Posing & Strength Client • Lusail",
+  },
+  {
+    id: "bento-4",
+    quote: "Zero intimidation and complete privacy in my own villa. Judy holds you accountable and makes every session empowering.",
+    client_name: "Fatima S.",
+    client_role: "In-Home Client • Al Sadd",
+  },
+];
+
 export function TestimonialsBentoSection({ testimonials: customTestimonials }: TestimonialsBentoSectionProps = {}) {
-  if (!customTestimonials || customTestimonials.length === 0) {
-    return null;
-  }
+  const activeTestimonials =
+    customTestimonials && customTestimonials.length > 0
+      ? customTestimonials
+      : DEFAULT_BENTO_TESTIMONIALS;
 
   const themes: Array<"white" | "blush" | "blush" | "cream"> = ["white", "blush", "blush", "cream"];
-  const displayCards: TestimonialCardData[] = customTestimonials.slice(0, 4).map((t, idx) => ({
+  const displayCards: TestimonialCardData[] = activeTestimonials.slice(0, 4).map((t, idx) => ({
     theme: themes[idx % themes.length],
     headline: `“${t.quote.slice(0, 48).trim().toUpperCase()}${t.quote.length > 48 ? "..." : ""}”`,
     quote: t.quote,

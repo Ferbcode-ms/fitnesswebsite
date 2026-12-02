@@ -1,30 +1,27 @@
 import type { SiteConfig } from "@/types";
 
 /**
- * Centralized site configuration for the women's fitness coaching business.
- * Unprovided coach, location, pricing, and contact details use explicit placeholders
- * and must not be replaced with invented claims.
+ * Centralized site configuration for Judy Yamout's in-home personal training business.
+ * Exclusively 1-on-1 personal training delivered at the client's home in Doha, Qatar.
  */
 export const siteConfig: SiteConfig = {
-  businessName: "heatheririving",
-  coachName: "Heather Irving",
-  tagline: "Women's Strength & Conditioning",
+  businessName: "judyyamout",
+  coachName: "Judy Yamout",
+  tagline: "Private One-to-One Personal Training in the Comfort of Your Home",
   description:
-    "Personalised women's fitness coaching offering both online fitness coaching and in-person personal training to build strength, fitness, and confidence.",
+    "Exclusive one-to-one home personal fitness training in Doha, Qatar by Judy Yamout (IFBB Elite Pro Athlete). Delivering customized strength coaching, body recomposition, and competition posing directly to your doorstep.",
   contactEmail: "coach@fitness.com",
   phoneNumber: "+1 (555) 234-5678",
-  location: "Private Studio & Online Global",
+  location: "Doha, Qatar (In-Home Service Across Doha)",
   social: {
-    instagramUrl: null,
+    instagramUrl: "https://www.instagram.com/coach_jy_/",
     facebookUrl: null,
   },
   availability: {
-    onlineCoachingAvailable: true,
-    onlineCoachingSummary:
-      "Accepting applications for 1:1 online coaching clients worldwide.",
+    onlineCoachingAvailable: false,
+    onlineCoachingSummary: "",
     inPersonTrainingAvailable: true,
     inPersonSummary:
-      "Limited private 1:1 coaching slots available in our boutique facility.",
+      "Accepting private in-home personal training clients across Doha, Qatar.",
   },
 };
-

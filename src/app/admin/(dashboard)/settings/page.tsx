@@ -13,25 +13,19 @@ export default function AdminSiteSettings() {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   // Form fields
-  const [businessName, setBusinessName] = useState("Women's Strength & Performance");
-  const [coachName, setCoachName] = useState("Sarah Jenkins");
-  const [tagline, setTagline] = useState("Elite Women's Strength, Biomechanics & Body Transformation");
+  const [businessName, setBusinessName] = useState("judyyamout");
+  const [coachName, setCoachName] = useState("Judy Yamout");
+  const [tagline, setTagline] = useState("Helping Women Build Confidence, Dream Body & Health");
   const [description, setDescription] = useState(
-    "Personalised women's fitness coaching offering both online fitness coaching and in-person personal training to build strength, fitness, and confidence."
+    "Personalised women's fitness coaching by Judy Yamout (IFBB Elite Pro Athlete), offering online coaching worldwide and in-person training in Doha to build strength, confidence, and dream physique."
   );
   const [contactEmail, setContactEmail] = useState("coach@fitness.com");
   const [phoneNumber, setPhoneNumber] = useState("+1 (555) 234-5678");
-  const [location, setLocation] = useState("Private Studio & Online Global");
+  const [location, setLocation] = useState("Doha, Qatar & Online Worldwide");
   const [logoUrl, setLogoUrl] = useState("");
 
-  const [instagramUrl, setInstagramUrl] = useState("");
+  const [instagramUrl, setInstagramUrl] = useState("https://www.instagram.com/coach_jy_/");
   const [facebookUrl, setFacebookUrl] = useState("");
-
-  const [onlineAvailable, setOnlineAvailable] = useState(true);
-  const [onlineSummary, setOnlineSummary] = useState("Accepting applications for 1:1 online coaching clients worldwide.");
-  const [inPersonAvailable, setInPersonAvailable] = useState(true);
-  const [inPersonSummary, setInPersonSummary] = useState("Limited private 1:1 coaching slots available in our boutique facility.");
-
   const [footerText, setFooterText] = useState("");
 
   // Load existing settings on mount
@@ -71,18 +65,6 @@ export default function AdminSiteSettings() {
           if (data.facebook_url) {
             setFacebookUrl(data.facebook_url);
           }
-          if (typeof data.online_coaching_available === "boolean") {
-            setOnlineAvailable(data.online_coaching_available);
-          }
-          if (data.online_coaching_summary && !data.online_coaching_summary.startsWith("[")) {
-            setOnlineSummary(data.online_coaching_summary);
-          }
-          if (typeof data.in_person_training_available === "boolean") {
-            setInPersonAvailable(data.in_person_training_available);
-          }
-          if (data.in_person_summary && !data.in_person_summary.startsWith("[")) {
-            setInPersonSummary(data.in_person_summary);
-          }
           if (data.footer_text) {
             setFooterText(data.footer_text);
           }
@@ -116,10 +98,6 @@ export default function AdminSiteSettings() {
       logo_url: logoUrl || null,
       instagram_url: instagramUrl || null,
       facebook_url: facebookUrl || null,
-      online_coaching_available: onlineAvailable,
-      online_coaching_summary: onlineSummary,
-      in_person_training_available: inPersonAvailable,
-      in_person_summary: inPersonSummary,
       footer_text: footerText || null,
     });
 
@@ -364,61 +342,6 @@ export default function AdminSiteSettings() {
                   onChange={(e) => setFacebookUrl(e.target.value)}
                   placeholder="https://facebook.com/yourpage"
                   className="w-full rounded-lg border border-[#E8DFD8] pl-9 pr-3 py-2 text-xs focus:border-[var(--color-burgundy)] focus:outline-none"
-                />
-              </div>
-            </div>
-          </div>
-        </AdminCard>
-
-        {/* Availability Toggles */}
-        <AdminCard title="Coaching Availability & Status Disclosures">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 text-xs">
-            <div className="space-y-3 p-4 rounded-xl border border-[#E8DFD8] bg-[#FBF8F5]">
-              <div className="flex items-center justify-between">
-                <span className="font-bold text-xs text-[var(--color-burgundy)] uppercase">
-                  Online 1:1 Coaching
-                </span>
-                <input
-                  type="checkbox"
-                  checked={onlineAvailable}
-                  onChange={(e) => setOnlineAvailable(e.target.checked)}
-                  className="h-4 w-4 rounded accent-[var(--color-burgundy)]"
-                />
-              </div>
-              <div>
-                <label className="block text-[11px] font-semibold text-gray-600 mb-1">
-                  Availability Summary Note
-                </label>
-                <input
-                  type="text"
-                  value={onlineSummary}
-                  onChange={(e) => setOnlineSummary(e.target.value)}
-                  className="w-full rounded-lg border border-[#E8DFD8] bg-white p-2 text-xs focus:border-[var(--color-burgundy)] focus:outline-none"
-                />
-              </div>
-            </div>
-
-            <div className="space-y-3 p-4 rounded-xl border border-[#E8DFD8] bg-[#FBF8F5]">
-              <div className="flex items-center justify-between">
-                <span className="font-bold text-xs text-[var(--color-burgundy)] uppercase">
-                  In-Person Personal Training
-                </span>
-                <input
-                  type="checkbox"
-                  checked={inPersonAvailable}
-                  onChange={(e) => setInPersonAvailable(e.target.checked)}
-                  className="h-4 w-4 rounded accent-[var(--color-burgundy)]"
-                />
-              </div>
-              <div>
-                <label className="block text-[11px] font-semibold text-gray-600 mb-1">
-                  Availability Summary Note
-                </label>
-                <input
-                  type="text"
-                  value={inPersonSummary}
-                  onChange={(e) => setInPersonSummary(e.target.value)}
-                  className="w-full rounded-lg border border-[#E8DFD8] bg-white p-2 text-xs focus:border-[var(--color-burgundy)] focus:outline-none"
                 />
               </div>
             </div>

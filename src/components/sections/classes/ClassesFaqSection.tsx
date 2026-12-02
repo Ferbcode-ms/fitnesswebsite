@@ -43,14 +43,20 @@ interface ClassesFaqSectionProps {
   subtext?: string;
   imageSrc?: string;
   faqs?: FaqItem[];
+  className?: string;
 }
 
 function formatHeading(text: string) {
-  if (/\banswers\.?\b/i.test(text)) {
-    const parts = text.split(/\banswers\.?\b/i);
+  const match = text.match(/\b(answers\.?|questions\.?)\b/i);
+  if (match && match.index !== undefined) {
+    const word = match[0];
+    const before = text.slice(0, match.index);
+    const after = text.slice(match.index + word.length);
     return (
       <>
-        {parts[0]}<em>answers.</em>{parts.slice(1).join("answers.")}
+        {before}
+        <em>{word}</em>
+        {after}
       </>
     );
   }
@@ -63,12 +69,13 @@ export function ClassesFaqSection({
   subtext = "Everything you need to know about our women's strength programmes, membership options, and coaching standards.",
   imageSrc: customImageSrc,
   faqs = faqItems,
+  className = "bg-white",
 }: ClassesFaqSectionProps = {}) {
   const imageSrc = customImageSrc ? optimizeCloudinaryUrl(customImageSrc, { width: 800 }) || customImageSrc : null;
   const displayFaqs = faqs && faqs.length > 0 ? faqs : faqItems;
 
   return (
-    <section className="relative w-full bg-white text-[var(--color-burgundy)] py-16 md:py-24 border-t border-[var(--color-burgundy)]/15">
+    <section className={`relative w-full text-[var(--color-burgundy)] py-16 md:py-24 border-t border-[var(--color-burgundy)]/15 ${className}`}>
       <Container>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           {/* Left Column: Heading & Optional Side Photo */}

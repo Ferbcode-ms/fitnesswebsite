@@ -41,9 +41,9 @@ function formatHeadline(text: string) {
 }
 
 export function HeroSection({
-  headline = "WOMEN'S STRENGTH COACHING",
-  subcaption = "Personalised Training Engineered For Your Physiology.",
-  ctaText = "Start Today",
+  headline = "ONE-TO-ONE HOME TRAINING",
+  subcaption = "Private Personal Training Delivered Directly To Your Home in Doha.",
+  ctaText = "Book In-Home Consultation",
   ctaHref = "/appointments",
   imageSrc,
 }: HeroSectionProps = {}) {
@@ -102,7 +102,7 @@ export function HeroSection({
               className={cn(
                 "text-[var(--color-blush)] tracking-[var(--tracking-display)] text-center md:text-left",
                 isLongHeadline
-                  ? "text-[clamp(2rem,7vw,6.5rem)] leading-[0.92]"
+                  ? "text-[clamp(2.4rem,8vw,8.2rem)] leading-[0.9]"
                   : "text-[clamp(2.75rem,11.5vw,5.5rem)] leading-[0.9] md:text-[clamp(4.5rem,12.5vw,11.7rem)] md:leading-[0.85] md:whitespace-nowrap"
               )}
             >

@@ -2,17 +2,22 @@ import type { NavigationConfig } from "@/types";
 
 const coreLinks = [
   { label: "Home", href: "/" },
+  { label: "Personal Training", href: "/personal-training" },
+  { label: "Packages & Pricing", href: "/pricing" },
   { label: "About", href: "/about" },
-  { label: "Classes", href: "/classes" },
-  {
-    label: "Services",
-    href: "/services",
-    children: [
-      { label: "All Services", href: "/services" },
-      { label: "1:1 Coaching", href: "/single-service" },
-    ],
-  },
+  { label: "Testimonials", href: "/testimonials" },
   { label: "Contact", href: "/contact" },
+] as const;
+
+export const legalLinks = [
+  { label: "Terms of Service", href: "/terms" },
+  { label: "Privacy Policy", href: "/privacy" },
+  { label: "Cookie Policy", href: "/cookies" },
+  { label: "Cancellation & Refunds", href: "/cancellation-refund" },
+  { label: "Fitness Disclaimer", href: "/fitness-disclaimer" },
+  { label: "Health Consent", href: "/health-consent" },
+  { label: "Liability Waiver", href: "/liability-waiver" },
+  { label: "Accessibility", href: "/accessibility" },
 ] as const;
 
 /**
@@ -23,14 +28,11 @@ export const navigationConfig: NavigationConfig = {
   mainNav: coreLinks.map((item) => ({
     label: item.label,
     href: item.href,
-    ...("children" in item
-      ? { children: item.children.map((child) => ({ ...child })) }
-      : {}),
   })),
   bookingCta: {
-    label: "Book a Session",
+    label: "Book Consultation",
     href: "/appointments",
   },
   footerNav: coreLinks.map(({ label, href }) => ({ label, href })),
+  legalNav: legalLinks.map(({ label, href }) => ({ label, href })),
 };
-

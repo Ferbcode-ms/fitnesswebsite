@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { AlertCircle, Loader2, Info, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 
@@ -24,7 +25,7 @@ const initialData: ContactFormData = {
   fullName: "",
   email: "",
   phone: "",
-  inquiryType: "online-coaching",
+  inquiryType: "in-home-training",
   message: "",
 };
 
@@ -275,11 +276,10 @@ export function ContactForm() {
           onChange={handleChange}
           className="w-full rounded-none border border-[#333333] bg-white px-4 py-3.5 text-[15px] text-[#2C1107] outline-none focus:border-[var(--color-blush)] focus:ring-1 focus:ring-[var(--color-blush)]"
         >
-          <option value="online-coaching">Online 1-on-1 Fitness Coaching</option>
-          <option value="in-person-training">In-Person Personal Training</option>
-          <option value="hybrid-programme">Hybrid (Online + Monthly In-Person)</option>
-          <option value="nutrition-guidance">Nutrition &amp; Habit Programming</option>
-          <option value="general-enquiry">General Question / Partnership</option>
+          <option value="in-home-training">In-Home 1-on-1 Personal Training (Doha)</option>
+          <option value="package-enquiry">Personal Training Packages &amp; Pricing</option>
+          <option value="posing-sessions">IFBB Elite Pro Posing &amp; Posture Coaching</option>
+          <option value="general-enquiry">General In-Home Question / Location Inquiry</option>
         </select>
       </div>
 
@@ -314,6 +314,15 @@ export function ContactForm() {
           </span>
         )}
       </div>
+
+      {/* Privacy Notice */}
+      <p className="text-[12px] leading-relaxed text-[var(--color-blush)]/80">
+        By submitting this inquiry, you acknowledge that your information will be processed in accordance with our{" "}
+        <Link href="/privacy" className="underline text-[var(--color-cream)] hover:text-white underline-offset-2">
+          Privacy Policy
+        </Link>{" "}
+        strictly to respond to your fitness questions. We do not sell or share personal health information.
+      </p>
 
       {/* Submit Button */}
       <div className="pt-2">

@@ -52,10 +52,10 @@ export function AboutHeroSection({ headline, subheadline, imageSrc: customImage,
                 ) : (
                   <>
                     <p>
-                      Fitness for women shouldn&apos;t be built on restrictive diets, endless cardio, or feeling intimidated in the weights room.
+                      Fitness for women shouldn&apos;t require battling traffic, crowded commercial gyms, or feeling intimidated in the weights room.
                     </p>
                     <p>
-                      As a certified strength and conditioning coach, I help women build progressive strength, optimize their metabolism, and master their movement with science-backed, empowering coaching.
+                      As an IFBB Elite Pro Athlete and certified female strength coach based in Doha, I bring high-performance, personalized one-to-one training directly to the comfort and privacy of your home.
                     </p>
                   </>
                 )}
@@ -68,15 +68,15 @@ export function AboutHeroSection({ headline, subheadline, imageSrc: customImage,
                   size="lg"
                   className="font-[family-name:var(--font-display)] text-[16px] tracking-[var(--tracking-display)] cursor-pointer"
                 >
-                  Book A Consultation
+                  Book In-Home Consultation
                 </Button>
                 <Button
-                  href="/services"
+                  href="/personal-training"
                   variant="secondary"
                   size="lg"
                   className="font-[family-name:var(--font-display)] text-[16px] tracking-[var(--tracking-display)] cursor-pointer"
                 >
-                  Explore Services
+                  Personal Training Details
                 </Button>
               </div>
             </div>
@@ -102,10 +102,10 @@ export function AboutHeroSection({ headline, subheadline, imageSrc: customImage,
             ) : (
               <>
                 <p>
-                  Fitness for women shouldn&apos;t be built on restrictive diets, endless cardio, or feeling intimidated in the weights room.
+                  Fitness for women shouldn&apos;t require battling traffic, crowded commercial gyms, or feeling intimidated in the weights room.
                 </p>
                 <p>
-                  As a certified strength and conditioning coach, I help women build progressive strength, optimize their metabolism, and master their movement with science-backed, empowering coaching.
+                  As an IFBB Elite Pro Athlete and certified female strength coach based in Doha, I bring high-performance, personalized one-to-one training directly to the comfort and privacy of your home.
                 </p>
               </>
             )}
@@ -118,15 +118,15 @@ export function AboutHeroSection({ headline, subheadline, imageSrc: customImage,
               size="lg"
               className="font-[family-name:var(--font-display)] text-[16px] tracking-[var(--tracking-display)] cursor-pointer"
             >
-              Book A Consultation
+              Book In-Home Consultation
             </Button>
             <Button
-              href="/services"
+              href="/personal-training"
               variant="secondary"
               size="lg"
               className="font-[family-name:var(--font-display)] text-[16px] tracking-[var(--tracking-display)] cursor-pointer"
             >
-              Explore Services
+              Personal Training Details
             </Button>
           </div>
         </div>

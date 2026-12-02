@@ -14,11 +14,11 @@ interface AboutPhilosophySectionProps {
 }
 
 const DEFAULT_DIFFERENTIATORS = [
-  "Individualized progressive overload tailored to your limb lengths & posture",
-  "Evidence-based nutrition planning with no restrictive crash diets",
-  "Dedicated weekly video form reviews and biomechanics audits",
-  "Direct WhatsApp / messaging access with your coach for daily support",
-  "Holistic approach respecting sleep, stress management, and female physiology",
+  "Strict 1-on-1 personal training delivered in the comfort and privacy of your home",
+  "Zero commute or gym crowds — Coach Judy travels to you with all equipment",
+  "Tailored progressive overload adapted to your unique female biomechanics",
+  "Direct form, posture, and core correction by an IFBB Elite Pro Athlete",
+  "Sustainable, long-term body recomposition without restrictive burnout",
 ];
 
 const DEFAULT_WHO_ITS_FOR = [

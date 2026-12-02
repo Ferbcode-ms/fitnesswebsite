@@ -1,74 +1,120 @@
 "use client";
 
-import { useState } from "react";
-import { CheckCircle2, Calendar, Clock, Sparkles, Loader2, AlertCircle, Info, MessageCircle } from "lucide-react";
+import { useState, useEffect, Suspense } from "react";
+import { useSearchParams } from "next/navigation";
+import Link from "next/link";
 import { Button } from "@/components/ui/Button";
+import { EditorialHeading } from "@/components/ui/EditorialHeading";
 
-interface AppointmentData {
-  sessionType: string;
-  locationPreference: string;
-  datePreference: string;
-  timeOfDay: string;
+interface BookingFormData {
   fullName: string;
   email: string;
   phone: string;
-  notes: string;
+  selectedPackage: string;
+  fitnessGoals: string;
+  serviceLocation: string;
+  preferredDays: string;
+  preferredTime: string;
+  additionalInfo: string;
 }
 
 interface ApiResponse {
   success: boolean;
-  isConfirmedBooking?: boolean;
-  mode?: string;
   message: string;
   whatsappUrl?: string;
   adminPhone?: string;
   errors?: Record<string, string>;
-  details?: Partial<AppointmentData>;
+  details?: Partial<BookingFormData>;
 }
 
-const initialData: AppointmentData = {
-  sessionType: "strategy-call",
-  locationPreference: "online",
-  datePreference: "",
-  timeOfDay: "morning",
-  fullName: "",
-  email: "",
-  phone: "",
-  notes: "",
-};
+const PACKAGE_OPTIONS = [
+  { id: "initial-consultation", label: "Initial Assessment & Consultation" },
+  { id: "single-session", label: "Single Session (60 Min)" },
+  { id: "8-sessions", label: "8 Sessions Package" },
+  { id: "12-sessions", label: "12 Sessions Package" },
+  { id: "ifbb-posing", label: "IFBB Elite Pro Posing" },
+];
 
-const EMAIL_REGEX = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$/;
+const GOAL_OPTIONS = [
+  "Strength Training & Muscle Sculpting",
+  "Fat Loss & Body Recomposition",
+  "IFBB Pro & Bikini Competition Posing",
+  "Posture, Core Stability & Mobility",
+  "Prenatal / Postpartum Conditioning",
+  "General Health & Energy Overhaul",
+];
 
-export function AppointmentRequestForm() {
-  const [formData, setFormData] = useState<AppointmentData>(initialData);
+const TIME_OPTIONS = [
+  "Morning (6:00 AM – 10:00 AM)",
+  "Midday (10:00 AM – 2:00 PM)",
+  "Afternoon (2:00 PM – 6:00 PM)",
+  "Evening (6:00 PM – 8:00 PM)",
+  "Flexible / Any Available Time",
+];
+
+const inputClass =
+  "w-full border-0 border-b border-[var(--color-burgundy)]/20 bg-transparent px-0 py-2.5 text-[15px] text-[var(--color-espresso)] placeholder:text-[var(--color-burgundy)]/35 outline-none transition-colors focus:border-[var(--color-burgundy)] rounded-none";
+
+const labelClass =
+  "font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-wider text-[var(--color-burgundy)]/70 block";
+
+function AppointmentFormContent() {
+  const searchParams = useSearchParams();
+
+  const [formData, setFormData] = useState<BookingFormData>({
+    fullName: "",
+    email: "",
+    phone: "",
+    selectedPackage: PACKAGE_OPTIONS[0].label,
+    fitnessGoals: GOAL_OPTIONS[0],
+    serviceLocation: "",
+    preferredDays: "Sunday, Tuesday, Thursday",
+    preferredTime: TIME_OPTIONS[0],
+    additionalInfo: "",
+  });
+
+  const [termsAgreed, setTermsAgreed] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [responseDetails, setResponseDetails] = useState<ApiResponse | null>(null);
+
+  useEffect(() => {
+    const pkgParam = searchParams.get("package");
+    if (pkgParam) {
+      const matched = PACKAGE_OPTIONS.find(
+        (p) =>
+          p.id.toLowerCase() === pkgParam.toLowerCase() ||
+          p.label.toLowerCase().includes(pkgParam.toLowerCase())
+      );
+      if (matched) {
+        setFormData((prev) => ({ ...prev, selectedPackage: matched.label }));
+      }
+    }
+  }, [searchParams]);
 
   const validate = (): boolean => {
     const errors: Record<string, string> = {};
 
     if (!formData.fullName.trim()) {
       errors.fullName = "Please enter your full name.";
-    } else if (formData.fullName.trim().length < 2) {
-      errors.fullName = "Name must be at least 2 characters.";
     }
 
     if (!formData.email.trim()) {
       errors.email = "Please enter your email address.";
-    } else if (!EMAIL_REGEX.test(formData.email.trim())) {
-      errors.email = "Please enter a valid email address (e.g. name@example.com).";
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
+      errors.email = "Please enter a valid email address.";
     }
 
-    if (!formData.datePreference) {
-      errors.datePreference = "Please select a preferred consultation date.";
-    } else {
-      const selectedDate = new Date(formData.datePreference);
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      if (selectedDate < today) {
-        errors.datePreference = "Preferred date cannot be in the past.";
-      }
+    if (!formData.phone.trim()) {
+      errors.phone = "Phone or WhatsApp number is required.";
+    }
+
+    if (!formData.serviceLocation.trim()) {
+      errors.serviceLocation = "Please specify your area or neighborhood in Doha.";
+    }
+
+    if (!termsAgreed) {
+      errors.terms = "Please agree to the Terms of Service and Privacy Policy.";
     }
 
     setFieldErrors(errors);
@@ -103,7 +149,10 @@ export function AppointmentRequestForm() {
       const res = await fetch("/api/appointments", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({
+          ...formData,
+          termsAgreed,
+        }),
       });
 
       const data: ApiResponse = await res.json();
@@ -124,7 +173,7 @@ export function AppointmentRequestForm() {
         try {
           window.open(data.whatsappUrl, "_blank", "noopener,noreferrer");
         } catch {
-          // If browser popup blocker intercepts window.open, user has direct button on screen
+          // Fallback button shown below if popup is blocked
         }
       }
     } catch {
@@ -137,375 +186,316 @@ export function AppointmentRequestForm() {
   };
 
   if (status === "success" && responseDetails) {
-    const sessionLabel =
-      formData.sessionType === "strategy-call"
-        ? "Free 15-Minute Strategy Call"
-        : formData.sessionType === "movement-screen"
-        ? "Comprehensive Movement Assessment (60m)"
-        : "1-on-1 Personal Training Session";
-
-    const locationLabel =
-      formData.locationPreference === "online" ? "Online / Video" : "In-Person Studio Suite";
-
     return (
       <div
         role="status"
         aria-live="polite"
-        className="rounded-[10px] bg-[var(--color-cream)] p-8 md:p-12 text-left text-[var(--color-burgundy)] border border-[var(--color-burgundy)]/20 shadow-md max-w-2xl mx-auto"
+        className="rounded-[var(--radius-card-lg)] bg-white p-8 sm:p-12 text-left text-[var(--color-burgundy)] max-w-2xl mx-auto"
       >
-        <div className="flex items-center gap-3">
-          <CheckCircle2 className="h-9 w-9 text-emerald-700 shrink-0" />
-          <div>
-            <h3 className="font-[family-name:var(--font-display)] text-[24px] md:text-[28px] uppercase tracking-[var(--tracking-display)]">
-              Consultation Inquiry Sent!
-            </h3>
-            <span className="font-[family-name:var(--font-mono)] text-[12px] uppercase text-[var(--color-burgundy)]/75">
-              Logged in System &bull; WhatsApp Prepared
+        <span className="font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-wider text-emerald-700 font-bold block">
+          Confirmed &bull; Request Logged
+        </span>
+        <EditorialHeading as="h2" size="h3" className="mt-2 text-[var(--color-burgundy)]">
+          ENQUIRY <em>Received.</em>
+        </EditorialHeading>
+
+        <p className="mt-3 text-[15px] leading-relaxed text-[var(--color-burgundy)]/85">
+          Thank you, <strong>{formData.fullName}</strong>. Coach Judy Yamout will review your home location and preferred schedule and reach out directly.
+        </p>
+
+        <div className="mt-8 border-t border-[var(--color-burgundy)]/10 pt-6 space-y-3 text-[14px]">
+          <div className="flex justify-between gap-4">
+            <span className="text-[var(--color-burgundy)]/60">Package</span>
+            <span className="font-medium text-right">{formData.selectedPackage}</span>
+          </div>
+          <div className="flex justify-between gap-4">
+            <span className="text-[var(--color-burgundy)]/60">Doha Location</span>
+            <span className="font-medium text-right">{formData.serviceLocation}</span>
+          </div>
+          <div className="flex justify-between gap-4">
+            <span className="text-[var(--color-burgundy)]/60">Goal</span>
+            <span className="font-medium text-right">{formData.fitnessGoals}</span>
+          </div>
+          <div className="flex justify-between gap-4">
+            <span className="text-[var(--color-burgundy)]/60">Schedule</span>
+            <span className="font-medium text-right">
+              {formData.preferredDays} ({formData.preferredTime.split(" ")[0]})
             </span>
           </div>
         </div>
 
-        {responseDetails.whatsappUrl && (
-          <div className="mt-6 rounded-[8px] bg-emerald-50 border border-emerald-300 p-5 text-emerald-950 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <div>
-              <p className="font-semibold text-emerald-900 text-[15px]">
-                Direct WhatsApp Message Ready
-              </p>
-              <p className="text-xs text-emerald-800 mt-0.5">
-                Your prefilled consultation inquiry was sent to WhatsApp to message the coach directly.
-              </p>
-            </div>
-            <a
+        <div className="mt-8 flex flex-col sm:flex-row gap-3">
+          {responseDetails.whatsappUrl && (
+            <Button
               href={responseDetails.whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-[#25D366] hover:bg-[#1EBE5D] text-white px-5 py-2.5 text-xs font-bold uppercase tracking-wider shadow-sm transition-all shrink-0 cursor-pointer"
+              variant="primary"
+              size="lg"
+              className="font-[family-name:var(--font-display)] tracking-[var(--tracking-display)]"
             >
-              <MessageCircle className="h-4 w-4" /> Open WhatsApp
-            </a>
-          </div>
-        )}
-
-        <div className="mt-6 space-y-3 rounded-[8px] bg-white p-5 border border-[var(--color-burgundy)]/15 text-[14px]">
-          <div className="font-[family-name:var(--font-mono)] text-[12px] font-bold uppercase tracking-wider text-[var(--color-burgundy)]/70 mb-1">
-            Request Summary
-          </div>
-          <div>
-            <span className="font-semibold text-[var(--color-burgundy)]">Client:</span>{" "}
-            {formData.fullName} ({formData.email})
-          </div>
-          {formData.phone && (
-            <div>
-              <span className="font-semibold text-[var(--color-burgundy)]">Phone:</span>{" "}
-              {formData.phone}
-            </div>
+              Open WhatsApp With Coach
+            </Button>
           )}
-          <div>
-            <span className="font-semibold text-[var(--color-burgundy)]">Session:</span>{" "}
-            {sessionLabel}
-          </div>
-          <div>
-            <span className="font-semibold text-[var(--color-burgundy)]">Format:</span>{" "}
-            {locationLabel}
-          </div>
-          <div>
-            <span className="font-semibold text-[var(--color-burgundy)]">Requested Date:</span>{" "}
-            {formData.datePreference} ({formData.timeOfDay})
-          </div>
-          {formData.notes && (
-            <div>
-              <span className="font-semibold text-[var(--color-burgundy)]">Notes:</span>{" "}
-              {formData.notes}
-            </div>
-          )}
+          <Button
+            type="button"
+            variant="secondary"
+            size="lg"
+            onClick={() => {
+              setStatus("idle");
+              setResponseDetails(null);
+            }}
+            className="font-[family-name:var(--font-display)] tracking-[var(--tracking-display)]"
+          >
+            Submit Another Request
+          </Button>
         </div>
-
-        <div className="mt-5 rounded-[8px] bg-amber-50 p-4 border border-amber-200 text-[13px] text-amber-900 leading-relaxed">
-          <strong className="font-semibold block mb-1">Important Schedule Confirmation Policy:</strong>
-          Submitting this inquiry does <em>not</em> constitute a confirmed calendar appointment. Our coaching staff reviews all requests and will contact you via WhatsApp or email (<strong>{formData.email}</strong>) to verify slot availability and finalize your consultation.
-        </div>
-
-        <button
-          type="button"
-          onClick={() => {
-            setStatus("idle");
-            setResponseDetails(null);
-            setFormData(initialData);
-          }}
-          className="mt-6 inline-block font-[family-name:var(--font-mono)] text-[13px] uppercase underline underline-offset-4 tracking-wider text-[var(--color-burgundy)] hover:opacity-75 cursor-pointer font-bold"
-        >
-          Submit another appointment request
-        </button>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-3xl rounded-[10px] bg-[var(--color-cream)] p-6 sm:p-10 border border-[var(--color-burgundy)]/20 shadow-sm">
-      <div className="mb-8 border-b border-[var(--color-burgundy)]/15 pb-6">
-        <div className="inline-flex items-center gap-2 rounded-full bg-[var(--color-blush)] px-3 py-1 font-[family-name:var(--font-mono)] text-[11px] font-semibold uppercase tracking-wider text-[var(--color-burgundy)]">
-          <Sparkles className="h-3.5 w-3.5" /> Book Your Spot
-        </div>
-        <h2 className="mt-3 font-[family-name:var(--font-display)] text-[26px] sm:text-[32px] uppercase tracking-[var(--tracking-display)] text-[var(--color-burgundy)]">
-          Schedule A 1-on-1 Consultation
+    <div className="rounded-[var(--radius-card-lg)] bg-white p-7 sm:p-10 md:p-12 text-left text-[var(--color-burgundy)] max-w-2xl mx-auto">
+      <div className="mb-8">
+        <span className="font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-wider text-[var(--color-burgundy)]/65 block">
+          Private 1-on-1 At Your Home
+        </span>
+        <h2 className="mt-2 font-[family-name:var(--font-display)] text-[26px] sm:text-[30px] uppercase tracking-[var(--tracking-display)] text-[var(--color-burgundy)] leading-tight">
+          Consultation Request
         </h2>
-        <p className="mt-2 text-[15px] leading-relaxed text-[var(--color-burgundy)]/80">
-          Select your session format and preferred timing. Whether you train online or in person, we customize every detail to your body and goals.
-        </p>
-
-        {/* Honest Notice */}
-        <div className="mt-4 flex items-start gap-2.5 rounded-[6px] bg-[var(--color-sand)]/40 p-3 text-[13px] text-[var(--color-espresso)] border border-[var(--color-burgundy)]/10">
-          <Info className="h-4 w-4 shrink-0 text-[var(--color-burgundy)] mt-0.5" />
-          <span>
-            <strong>Please note:</strong> This form submits an appointment inquiry. It is not an instant booking. Our coaching team will personally review your preferred date and reach out to confirm availability.
-          </span>
-        </div>
       </div>
 
-      <form onSubmit={handleSubmit} className="flex flex-col gap-6" noValidate>
-        {status === "error" && responseDetails?.message && (
-          <div
-            role="alert"
-            aria-live="assertive"
-            className="flex items-center gap-2 rounded bg-red-100 p-3.5 text-[14px] text-red-900 border border-red-300"
-          >
-            <AlertCircle className="h-4 w-4 shrink-0 text-red-700" />
-            <span>{responseDetails.message}</span>
-          </div>
-        )}
-
-        {/* 1. Session Type Selection */}
-        <div className="flex flex-col gap-2">
-          <label className="font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-wider text-[var(--color-burgundy)] font-semibold">
-            1. Select Session Type <span className="text-red-500" aria-hidden="true">*</span>
-          </label>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            {[
-              {
-                id: "strategy-call",
-                title: "15-Min Strategy Call",
-                subtitle: "Complimentary intro & roadmap",
-              },
-              {
-                id: "movement-screen",
-                title: "Movement Screen (60m)",
-                subtitle: "Full biomechanical assessment",
-              },
-              {
-                id: "pt-session",
-                title: "1-on-1 Training Session",
-                subtitle: "Hands-on coached workout",
-              },
-            ].map((type) => {
-              const selected = formData.sessionType === type.id;
-              return (
-                <label
-                  key={type.id}
-                  className={`flex cursor-pointer flex-col justify-between rounded-[8px] border p-4 transition-all ${
-                    selected
-                      ? "border-[var(--color-burgundy)] bg-[var(--color-sand)] text-[var(--color-espresso)] shadow-sm ring-1 ring-[var(--color-burgundy)]"
-                      : "border-[var(--color-burgundy)]/20 bg-white/70 text-[var(--color-burgundy)] hover:border-[var(--color-burgundy)]/50"
-                  }`}
-                >
-                  <div className="flex items-start justify-between">
-                    <span className="font-[family-name:var(--font-display)] text-[15px] uppercase tracking-[var(--tracking-display)]">
-                      {type.title}
-                    </span>
-                    <input
-                      type="radio"
-                      name="sessionType"
-                      value={type.id}
-                      checked={selected}
-                      onChange={handleChange}
-                      className="accent-[var(--color-burgundy)] mt-0.5"
-                    />
-                  </div>
-                  <span className="mt-2 text-[12px] opacity-75">{type.subtitle}</span>
-                </label>
-              );
-            })}
-          </div>
+      {status === "error" && responseDetails?.message && (
+        <div
+          role="alert"
+          className="mb-6 rounded-[10px] bg-red-50 px-4 py-3 text-[13px] text-red-700"
+        >
+          {responseDetails.message}
         </div>
+      )}
 
-        {/* 2. Format & Location Preference */}
-        <div className="flex flex-col gap-2">
-          <label className="font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-wider text-[var(--color-burgundy)] font-semibold">
-            2. Coaching Format <span className="text-red-500" aria-hidden="true">*</span>
-          </label>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {[
-              { id: "online", label: "Online (Live Video Consultation)" },
-              { id: "in-person", label: "In-Person Studio (Private Suite)" },
-            ].map((loc) => (
-              <label
-                key={loc.id}
-                className={`flex cursor-pointer items-center gap-3 rounded-[8px] border p-3.5 transition-all ${
-                  formData.locationPreference === loc.id
-                    ? "border-[var(--color-burgundy)] bg-[var(--color-blush)] text-[var(--color-burgundy)] font-medium ring-1 ring-[var(--color-burgundy)]"
-                    : "border-[var(--color-burgundy)]/20 bg-white/70 text-[var(--color-burgundy)]"
-                }`}
-              >
-                <input
-                  type="radio"
-                  name="locationPreference"
-                  value={loc.id}
-                  checked={formData.locationPreference === loc.id}
-                  onChange={handleChange}
-                  className="accent-[var(--color-burgundy)]"
-                />
-                <span className="text-[14px]">{loc.label}</span>
-              </label>
-            ))}
-          </div>
-        </div>
-
-        {/* 3. Preferred Date & Time Window */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div className="flex flex-col gap-1.5">
-            <label
-              htmlFor="appt-date"
-              className="flex items-center gap-1.5 font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-wider text-[var(--color-burgundy)] font-semibold"
-            >
-              <Calendar className="h-3.5 w-3.5" aria-hidden="true" /> Preferred Date{" "}
-              <span className="text-red-500" aria-hidden="true">*</span>
+      <form onSubmit={handleSubmit} noValidate className="space-y-8">
+        {/* Row 1: Name & Phone */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-7">
+          <div>
+            <label htmlFor="booking-name" className={labelClass}>
+              Full Name *
             </label>
             <input
-              id="appt-date"
-              name="datePreference"
-              type="date"
+              id="booking-name"
+              name="fullName"
+              type="text"
               required
-              aria-required="true"
-              aria-invalid={Boolean(fieldErrors.datePreference)}
-              aria-describedby={fieldErrors.datePreference ? "date-error" : undefined}
-              value={formData.datePreference}
+              value={formData.fullName}
               onChange={handleChange}
-              className={`w-full rounded-none border bg-white px-4 py-3 text-[14px] text-[#2C1107] outline-none transition-colors ${
-                fieldErrors.datePreference
-                  ? "border-red-500 focus:ring-2 focus:ring-red-400"
-                  : "border-[#333333] focus:border-[var(--color-burgundy)] focus:ring-1 focus:ring-[var(--color-burgundy)]"
-              }`}
+              placeholder="Sarah Al-Kuwari"
+              className={`${inputClass} ${fieldErrors.fullName ? "border-red-500" : ""}`}
             />
-            {fieldErrors.datePreference && (
-              <span id="date-error" className="text-[12px] text-red-600 font-medium">
-                {fieldErrors.datePreference}
-              </span>
+            {fieldErrors.fullName && (
+              <span className="mt-1 block text-[11px] text-red-600">{fieldErrors.fullName}</span>
             )}
           </div>
 
-          <div className="flex flex-col gap-1.5">
-            <label
-              htmlFor="appt-time"
-              className="flex items-center gap-1.5 font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-wider text-[var(--color-burgundy)] font-semibold"
-            >
-              <Clock className="h-3.5 w-3.5" aria-hidden="true" /> Preferred Time Window
+          <div>
+            <label htmlFor="booking-phone" className={labelClass}>
+              Phone / WhatsApp *
+            </label>
+            <input
+              id="booking-phone"
+              name="phone"
+              type="tel"
+              required
+              value={formData.phone}
+              onChange={handleChange}
+              placeholder="+974 5555 1234"
+              className={`${inputClass} ${fieldErrors.phone ? "border-red-500" : ""}`}
+            />
+            {fieldErrors.phone && (
+              <span className="mt-1 block text-[11px] text-red-600">{fieldErrors.phone}</span>
+            )}
+          </div>
+        </div>
+
+        {/* Row 2: Email & Service Location */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-7">
+          <div>
+            <label htmlFor="booking-email" className={labelClass}>
+              Email Address *
+            </label>
+            <input
+              id="booking-email"
+              name="email"
+              type="email"
+              required
+              value={formData.email}
+              onChange={handleChange}
+              placeholder="sarah@example.com"
+              className={`${inputClass} ${fieldErrors.email ? "border-red-500" : ""}`}
+            />
+            {fieldErrors.email && (
+              <span className="mt-1 block text-[11px] text-red-600">{fieldErrors.email}</span>
+            )}
+          </div>
+
+          <div>
+            <label htmlFor="booking-location" className={labelClass}>
+              Location / Area in Doha *
+            </label>
+            <input
+              id="booking-location"
+              name="serviceLocation"
+              type="text"
+              required
+              value={formData.serviceLocation}
+              onChange={handleChange}
+              placeholder="The Pearl, West Bay, Lusail..."
+              className={`${inputClass} ${fieldErrors.serviceLocation ? "border-red-500" : ""}`}
+            />
+            {fieldErrors.serviceLocation && (
+              <span className="mt-1 block text-[11px] text-red-600">
+                {fieldErrors.serviceLocation}
+              </span>
+            )}
+          </div>
+        </div>
+
+        {/* Row 3: Package & Fitness Goal */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-7">
+          <div>
+            <label htmlFor="booking-package" className={labelClass}>
+              Training Package *
             </label>
             <select
-              id="appt-time"
-              name="timeOfDay"
-              value={formData.timeOfDay}
+              id="booking-package"
+              name="selectedPackage"
+              value={formData.selectedPackage}
               onChange={handleChange}
-              className="w-full rounded-none border border-[#333333] bg-white px-4 py-3 text-[14px] text-[#2C1107] outline-none focus:border-[var(--color-burgundy)] focus:ring-1 focus:ring-[var(--color-burgundy)]"
+              className={inputClass}
             >
-              <option value="morning">Morning (7:00 AM - 11:00 AM)</option>
-              <option value="midday">Mid-Day (11:00 AM - 3:00 PM)</option>
-              <option value="evening">Late Afternoon / Evening (3:00 PM - 7:00 PM)</option>
-              <option value="flexible">Flexible / Any Available Slot</option>
+              {PACKAGE_OPTIONS.map((pkg) => (
+                <option key={pkg.id} value={pkg.label}>
+                  {pkg.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label htmlFor="booking-goals" className={labelClass}>
+              Primary Fitness Goal
+            </label>
+            <select
+              id="booking-goals"
+              name="fitnessGoals"
+              value={formData.fitnessGoals}
+              onChange={handleChange}
+              className={inputClass}
+            >
+              {GOAL_OPTIONS.map((goal) => (
+                <option key={goal} value={goal}>
+                  {goal}
+                </option>
+              ))}
             </select>
           </div>
         </div>
 
-        {/* 4. Client Contact Details */}
-        <div className="border-t border-[var(--color-burgundy)]/15 pt-4">
-          <label className="font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-wider text-[var(--color-burgundy)] font-semibold block mb-3">
-            3. Your Contact Details
-          </label>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <div className="flex flex-col gap-1">
-              <label htmlFor="appt-name" className="text-[12px] text-[var(--color-burgundy)]/80">
-                Full Name <span className="text-red-500" aria-hidden="true">*</span>
-              </label>
-              <input
-                id="appt-name"
-                name="fullName"
-                type="text"
-                required
-                aria-required="true"
-                aria-invalid={Boolean(fieldErrors.fullName)}
-                aria-describedby={fieldErrors.fullName ? "name-error" : undefined}
-                value={formData.fullName}
-                onChange={handleChange}
-                placeholder="Sarah Miller"
-                className={`w-full rounded-none border bg-white px-3.5 py-2.5 text-[14px] text-[#2C1107] outline-none transition-colors ${
-                  fieldErrors.fullName
-                    ? "border-red-500 focus:ring-2 focus:ring-red-400"
-                    : "border-[#333333] focus:border-[var(--color-burgundy)] focus:ring-1 focus:ring-[var(--color-burgundy)]"
-                }`}
-              />
-              {fieldErrors.fullName && (
-                <span id="name-error" className="text-[12px] text-red-600 font-medium">
-                  {fieldErrors.fullName}
-                </span>
-              )}
-            </div>
-
-            <div className="flex flex-col gap-1">
-              <label htmlFor="appt-email" className="text-[12px] text-[var(--color-burgundy)]/80">
-                Email Address <span className="text-red-500" aria-hidden="true">*</span>
-              </label>
-              <input
-                id="appt-email"
-                name="email"
-                type="email"
-                required
-                aria-required="true"
-                aria-invalid={Boolean(fieldErrors.email)}
-                aria-describedby={fieldErrors.email ? "appt-email-error" : undefined}
-                value={formData.email}
-                onChange={handleChange}
-                placeholder="sarah@example.com"
-                className={`w-full rounded-none border bg-white px-3.5 py-2.5 text-[14px] text-[#2C1107] outline-none transition-colors ${
-                  fieldErrors.email
-                    ? "border-red-500 focus:ring-2 focus:ring-red-400"
-                    : "border-[#333333] focus:border-[var(--color-burgundy)] focus:ring-1 focus:ring-[var(--color-burgundy)]"
-                }`}
-              />
-              {fieldErrors.email && (
-                <span id="appt-email-error" className="text-[12px] text-red-600 font-medium">
-                  {fieldErrors.email}
-                </span>
-              )}
-            </div>
-
-            <div className="flex flex-col gap-1">
-              <label htmlFor="appt-phone" className="text-[12px] text-[var(--color-burgundy)]/80">
-                Phone Number (Optional)
-              </label>
-              <input
-                id="appt-phone"
-                name="phone"
-                type="tel"
-                value={formData.phone}
-                onChange={handleChange}
-                placeholder="(555) 123-4567"
-                className="w-full rounded-none border border-[#333333] bg-white px-3.5 py-2.5 text-[14px] text-[#2C1107] outline-none focus:border-[var(--color-burgundy)] focus:ring-1 focus:ring-[var(--color-burgundy)]"
-              />
-            </div>
-          </div>
-
-          <div className="mt-4 flex flex-col gap-1">
-            <label htmlFor="appt-notes" className="text-[12px] text-[var(--color-burgundy)]/80">
-              Primary Fitness Goals or Questions (Optional)
+        {/* Row 4: Preferred Days & Time */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-7">
+          <div>
+            <label htmlFor="booking-days" className={labelClass}>
+              Preferred Training Days
             </label>
-            <textarea
-              id="appt-notes"
-              name="notes"
-              rows={3}
-              value={formData.notes}
+            <input
+              id="booking-days"
+              name="preferredDays"
+              type="text"
+              value={formData.preferredDays}
               onChange={handleChange}
-              placeholder="e.g. Building strength, postpartum recovery, fat loss, preparing for an event..."
-              className="w-full rounded-none border border-[#333333] bg-white px-3.5 py-2.5 text-[14px] text-[#2C1107] outline-none focus:border-[var(--color-burgundy)] focus:ring-1 focus:ring-[var(--color-burgundy)]"
+              placeholder="Sun, Tue, Thu"
+              className={inputClass}
             />
           </div>
+
+          <div>
+            <label htmlFor="booking-time" className={labelClass}>
+              Preferred Time
+            </label>
+            <select
+              id="booking-time"
+              name="preferredTime"
+              value={formData.preferredTime}
+              onChange={handleChange}
+              className={inputClass}
+            >
+              {TIME_OPTIONS.map((time) => (
+                <option key={time} value={time}>
+                  {time}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        {/* Row 5: Additional Notes */}
+        <div>
+          <label htmlFor="booking-notes" className={labelClass}>
+            Additional Information (Optional)
+          </label>
+          <textarea
+            id="booking-notes"
+            name="additionalInfo"
+            rows={2}
+            value={formData.additionalInfo}
+            onChange={handleChange}
+            placeholder="Injuries, current routine, or home equipment available..."
+            className={`${inputClass} resize-none`}
+          />
+        </div>
+
+        {/* Consent */}
+        <div className="pt-2">
+          <label className="flex items-start gap-3 text-[12px] leading-relaxed text-[var(--color-burgundy)]/80 cursor-pointer">
+            <input
+              id="appt-terms"
+              type="checkbox"
+              checked={termsAgreed}
+              onChange={(e) => {
+                setTermsAgreed(e.target.checked);
+                if (fieldErrors.terms) {
+                  setFieldErrors((prev) => {
+                    const next = { ...prev };
+                    delete next.terms;
+                    return next;
+                  });
+                }
+              }}
+              className="mt-0.5 h-4 w-4 accent-[var(--color-burgundy)] cursor-pointer shrink-0"
+              required
+            />
+            <span>
+              I agree to the{" "}
+              <Link href="/terms" target="_blank" className="underline text-[var(--color-burgundy)]">
+                Terms
+              </Link>
+              ,{" "}
+              <Link href="/privacy" target="_blank" className="underline text-[var(--color-burgundy)]">
+                Privacy Policy
+              </Link>
+              , and{" "}
+              <Link
+                href="/fitness-disclaimer"
+                target="_blank"
+                className="underline text-[var(--color-burgundy)]"
+              >
+                Fitness Disclaimer
+              </Link>
+              .
+            </span>
+          </label>
+          {fieldErrors.terms && (
+            <span className="mt-1.5 block text-[11px] text-red-600 pl-7">{fieldErrors.terms}</span>
+          )}
         </div>
 
         {/* Submit */}
@@ -515,23 +505,26 @@ export function AppointmentRequestForm() {
             variant="primary"
             size="lg"
             disabled={status === "submitting"}
-            className="w-full font-[family-name:var(--font-display)] text-[16px] tracking-[var(--tracking-display)] cursor-pointer"
+            className="w-full font-[family-name:var(--font-display)] text-[16px] tracking-[var(--tracking-display)]"
           >
-            {status === "submitting" ? (
-              <span className="flex items-center justify-center gap-2">
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Sending to WhatsApp & Logging...
-              </span>
-            ) : (
-              <span className="flex items-center justify-center gap-2">
-                <MessageCircle className="h-4 w-4" /> Book & Send via WhatsApp
-              </span>
-            )}
+            {status === "submitting" ? "Sending Enquiry..." : "Book Consultation"}
           </Button>
-          <p className="mt-2 text-center font-[family-name:var(--font-mono)] text-[11px] text-[var(--color-burgundy)]/70">
-            Saves your consultation inquiry to our dashboard &amp; opens WhatsApp directly to chat with coach.
-          </p>
         </div>
       </form>
     </div>
+  );
+}
+
+export function AppointmentRequestForm() {
+  return (
+    <Suspense
+      fallback={
+        <div className="rounded-[var(--radius-card-lg)] bg-white p-12 max-w-2xl mx-auto text-center font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-wider text-[var(--color-burgundy)]/60">
+          Loading form...
+        </div>
+      }
+    >
+      <AppointmentFormContent />
+    </Suspense>
   );
 }

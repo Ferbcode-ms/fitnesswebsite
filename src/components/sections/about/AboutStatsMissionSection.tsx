@@ -17,7 +17,7 @@ const DEFAULT_STATS: StatItem[] = [
   {
     value: "500+",
     label: "WOMEN TRAINED",
-    description: "Across personalized 1-on-1 and online hybrid coaching programmes.",
+    description: "Private one-to-one personal training sessions delivered at clients' homes.",
   },
   {
     value: "10,000+",

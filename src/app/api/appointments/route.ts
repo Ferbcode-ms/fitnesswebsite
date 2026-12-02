@@ -6,13 +6,20 @@ import { siteConfig } from "@/config/site";
 import { formatPhoneForWhatsApp } from "@/lib/utils";
 
 interface AppointmentRequestBody {
+  fullName?: string;
+  email?: string;
+  phone?: string;
+  selectedPackage?: string;
+  fitnessGoals?: string;
+  serviceLocation?: string;
+  preferredDays?: string;
+  preferredTime?: string;
+  additionalInfo?: string;
+  // Legacy / fallback fields
   sessionType?: string;
   locationPreference?: string;
   datePreference?: string;
   timeOfDay?: string;
-  fullName?: string;
-  email?: string;
-  phone?: string;
   notes?: string;
 }
 
@@ -24,18 +31,32 @@ export async function POST(request: Request) {
 
     const errors: Record<string, string> = {};
 
-    if (!body.fullName || !body.fullName.trim()) {
-      errors.fullName = "Full name is required.";
+    const fullName = (body.fullName || "").trim();
+    const email = (body.email || "").trim();
+    const phone = (body.phone || "").trim();
+    const selectedPackage = body.selectedPackage || body.sessionType || "Initial In-Home Consultation & Assessment";
+    const serviceLocation = (body.serviceLocation || body.locationPreference || "").trim();
+    const fitnessGoals = (body.fitnessGoals || "").trim();
+    const preferredDays = (body.preferredDays || body.datePreference || "").trim();
+    const preferredTime = body.preferredTime || body.timeOfDay || "Morning (6:00 AM - 10:00 AM)";
+    const additionalInfo = (body.additionalInfo || body.notes || "").trim();
+
+    if (!fullName) {
+      errors.fullName = "Please enter your full name.";
     }
 
-    if (!body.email || !body.email.trim()) {
-      errors.email = "Email address is required.";
-    } else if (!EMAIL_REGEX.test(body.email.trim())) {
+    if (!email) {
+      errors.email = "Please enter your email address.";
+    } else if (!EMAIL_REGEX.test(email)) {
       errors.email = "Please enter a valid email address.";
     }
 
-    if (!body.datePreference) {
-      errors.datePreference = "Preferred date is required.";
+    if (!phone) {
+      errors.phone = "Phone or WhatsApp number is required for booking.";
+    }
+
+    if (!serviceLocation) {
+      errors.serviceLocation = "Please specify your home location / district in Doha (e.g. The Pearl, West Bay, Lusail).";
     }
 
     if (Object.keys(errors).length > 0) {
@@ -49,12 +70,16 @@ export async function POST(request: Request) {
       );
     }
 
-    // Check if an external calendar backend (e.g. Acuity, Calendly) is configured
-    const hasBookingBackend = Boolean(
-      process.env.ACUITY_API_KEY || process.env.CALENDLY_TOKEN || process.env.BOOKING_WEBHOOK
-    );
+    // Consolidated structured notes for database and admin dashboard display
+    const consolidatedNotes = [
+      fitnessGoals ? `Goals: ${fitnessGoals}` : null,
+      preferredDays ? `Preferred Days: ${preferredDays}` : null,
+      additionalInfo ? `Notes: ${additionalInfo}` : null,
+    ]
+      .filter(Boolean)
+      .join(" | ");
 
-    // Insert into Supabase appointments table when configured
+    // Insert into Supabase appointments table
     let appointmentId: string | undefined;
     if (isSupabaseConfigured()) {
       try {
@@ -62,14 +87,14 @@ export async function POST(request: Request) {
         const { data: inserted, error: dbErr } = await supabase
           .from("appointments")
           .insert({
-            full_name: (body.fullName || "").trim(),
-            email: (body.email || "").trim(),
-            phone: body.phone?.trim() || null,
-            session_type: body.sessionType || "strategy-call",
-            location_preference: body.locationPreference || "online",
-            date_preference: body.datePreference,
-            time_of_day: body.timeOfDay || "morning",
-            notes: body.notes?.trim() || null,
+            full_name: fullName,
+            email: email,
+            phone: phone || null,
+            session_type: selectedPackage,
+            location_preference: `In-Home: ${serviceLocation}`,
+            date_preference: preferredDays || "Flexible",
+            time_of_day: preferredTime,
+            notes: consolidatedNotes || null,
             status: "new",
           })
           .select("id")
@@ -99,81 +124,50 @@ export async function POST(request: Request) {
       adminPhone = process.env.ADMIN_WHATSAPP_NUMBER;
     }
 
-    // Human-friendly session and location labels
-    const sessionLabels: Record<string, string> = {
-      "strategy-call": "Free 15-Minute Strategy Call",
-      "movement-screen": "Comprehensive Movement Assessment (60m)",
-      "pt-session": "1-on-1 Personal Training Session",
-    };
-    const locationLabels: Record<string, string> = {
-      online: "Online / Video",
-      "in-person": "In-Person Studio Suite",
-    };
-    const sessionTitle = sessionLabels[body.sessionType || ""] || body.sessionType || "Consultation";
-    const locationTitle = locationLabels[body.locationPreference || ""] || body.locationPreference || "Online";
-
-    // Compose formatted WhatsApp message
+    // Compose formatted WhatsApp message for Judy Yamout
     const messageLines = [
-      `*NEW CONSULTATION APPOINTMENT REQUEST*`,
+      `*NEW 1-ON-1 IN-HOME TRAINING ENQUIRY*`,
       `----------------------------------------`,
-      `*Client:* ${(body.fullName || "").trim()}`,
-      `*Email:* ${(body.email || "").trim()}`,
-      `*Phone:* ${body.phone?.trim() || "Not provided"}`,
-      `*Session:* ${sessionTitle}`,
-      `*Format:* ${locationTitle}`,
-      `*Preferred Date:* ${body.datePreference}`,
-      `*Time Preference:* ${body.timeOfDay || "Any time"}`,
+      `*Client Name:* ${fullName}`,
+      `*Phone / WhatsApp:* ${phone}`,
+      `*Email:* ${email}`,
+      `*Selected Package:* ${selectedPackage}`,
+      `*Home Location (Doha):* ${serviceLocation}`,
+      `*Fitness Goals:* ${fitnessGoals || "General Fitness & Health"}`,
+      `*Preferred Training Days:* ${preferredDays || "Flexible"}`,
+      `*Preferred Time:* ${preferredTime}`,
     ];
-    if (body.notes?.trim()) {
-      messageLines.push(`*Client Goals/Notes:* ${body.notes.trim()}`);
+    if (additionalInfo) {
+      messageLines.push(`*Additional Information:* ${additionalInfo}`);
     }
     messageLines.push(`----------------------------------------`);
-    messageLines.push(`_Submitted via Website Booking Form_`);
+    messageLines.push(`_Submitted via Judy Yamout In-Home Training Booking Portal_`);
 
     const waText = messageLines.join("\n");
     const waNumber = formatPhoneForWhatsApp(adminPhone);
     const whatsappUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(waText)}`;
 
-    console.log("[Appointment Request Logged & WhatsApp Prepared]", {
-      appointmentId,
-      fullName: body.fullName,
-      email: body.email,
-      phone: body.phone ?? "N/A",
-      sessionType: body.sessionType,
-      locationPreference: body.locationPreference,
-      datePreference: body.datePreference,
-      timeOfDay: body.timeOfDay,
-      notes: body.notes ?? "",
-      adminPhone,
-      hasBackend: hasBookingBackend,
-      timestamp: new Date().toISOString(),
-    });
-
     return NextResponse.json({
       success: true,
+      message: "Your in-home training enquiry has been received! We will connect with you via WhatsApp to confirm your schedule.",
       appointmentId,
       whatsappUrl,
       adminPhone,
-      isConfirmedBooking: false, // Explicitly false — this is an inquiry/request
-      mode: hasBookingBackend ? "live_synced" : "inquiry_logged",
-      message:
-        "Your appointment inquiry has been received. Our coaching team will reach out directly to confirm schedule availability.",
       details: {
-        fullName: body.fullName,
-        sessionType: body.sessionType,
-        locationPreference: body.locationPreference,
-        datePreference: body.datePreference,
-        timeOfDay: body.timeOfDay,
+        fullName,
+        email,
+        phone,
+        selectedPackage,
+        serviceLocation,
+        preferredDays,
+        preferredTime,
       },
     });
-  } catch {
+  } catch (err) {
+    console.error("Error processing in-home appointment request:", err);
     return NextResponse.json(
-      {
-        success: false,
-        message: "An error occurred while logging your appointment request.",
-      },
+      { success: false, message: "Internal server error. Please try again later." },
       { status: 500 }
     );
   }
 }
-

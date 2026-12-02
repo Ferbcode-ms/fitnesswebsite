@@ -16,10 +16,10 @@ export const siteSettingsSchema = z.object({
   logo_url: z.string().nullable().optional(),
   instagram_url: z.string().nullable().optional(),
   facebook_url: z.string().nullable().optional(),
-  online_coaching_available: z.boolean().default(true),
-  online_coaching_summary: z.string().min(1, "Online summary required."),
-  in_person_training_available: z.boolean().default(true),
-  in_person_summary: z.string().min(1, "In-person summary required."),
+  online_coaching_available: z.boolean().optional().default(true),
+  online_coaching_summary: z.string().optional().default(""),
+  in_person_training_available: z.boolean().optional().default(true),
+  in_person_summary: z.string().optional().default(""),
   footer_text: z.string().nullable().optional(),
 });
 

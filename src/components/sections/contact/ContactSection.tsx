@@ -31,7 +31,7 @@ export function ContactSection({ settings }: ContactSectionProps = {}) {
               {coachName} Fitness
             </h2>
             <p className="mt-2 text-[14px] leading-relaxed text-[var(--color-blush)]/85">
-              Private coaching studio suite & global remote coaching headquarters.
+              Private one-to-one personal training delivered directly to your home across Doha, Qatar.
             </p>
 
             {/* Quick Contact Cards */}
@@ -59,7 +59,7 @@ export function ContactSection({ settings }: ContactSectionProps = {}) {
                 </div>
                 <div>
                   <span className="block font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-wider text-[var(--color-blush)]/60">
-                    Phone / Text
+                    Phone / Text / WhatsApp
                   </span>
                   <a
                     href={`tel:${phoneNumber.replace(/[^0-9]/g, "")}`}
@@ -76,7 +76,7 @@ export function ContactSection({ settings }: ContactSectionProps = {}) {
                 </div>
                 <div>
                   <span className="block font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-wider text-[var(--color-blush)]/60">
-                    Studio Location
+                    Service Area
                   </span>
                   <span className="text-[var(--color-cream)]">
                     {location}
@@ -90,10 +90,10 @@ export function ContactSection({ settings }: ContactSectionProps = {}) {
                 </div>
                 <div>
                   <span className="block font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-wider text-[var(--color-blush)]/60">
-                    Studio Hours
+                    Training Hours
                   </span>
                   <span className="text-[var(--color-cream)]">
-                    Monday – Saturday: 6:00 AM – 7:30 PM
+                    Monday – Saturday: 6:00 AM – 7:30 PM (By Appointment)
                   </span>
                 </div>
               </div>
@@ -113,7 +113,7 @@ export function ContactSection({ settings }: ContactSectionProps = {}) {
             </EditorialHeading>
 
             <p className="mt-4 text-[15px] md:text-[17px] leading-relaxed text-[var(--color-cream)]/85 mb-8">
-              Whether you have questions about our 1-on-1 private coaching, membership availability, or general fitness questions, send us a message below.
+              Have questions about private in-home personal training or scheduling an initial consultation in Doha? Send us a message below.
             </p>
 
             <ContactForm />

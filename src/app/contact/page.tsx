@@ -6,16 +6,16 @@ import { getSiteSettings } from "@/lib/cms/queries";
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
-  title: "Contact & Studio Inquiries",
+  title: "Contact & In-Home Inquiries | Judy Yamout",
   description:
-    "Get in touch with our coaching team. Inquire about 1-on-1 personal training, online coaching, or studio availability.",
+    "Get in touch with Coach Judy Yamout. Inquire about private one-to-one in-home personal training and IFBB posing across Doha, Qatar.",
   alternates: {
     canonical: "/contact",
   },
   openGraph: {
-    title: "Contact & Studio Inquiries | Women's Fitness Coaching",
+    title: "Contact & In-Home Inquiries | Judy Yamout Personal Training",
     description:
-      "Get in touch with our coaching team. Inquire about 1-on-1 personal training, online coaching, or studio availability.",
+      "Get in touch with Coach Judy Yamout. Inquire about private one-to-one in-home personal training and IFBB posing across Doha, Qatar.",
     url: "/contact",
   },
 };

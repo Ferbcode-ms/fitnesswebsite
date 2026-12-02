@@ -18,6 +18,7 @@ export interface NavigationConfig {
   mainNav: NavItem[];
   bookingCta: BookingCta;
   footerNav: NavChildItem[];
+  legalNav?: NavChildItem[];
 }
 
 export interface SocialLinks {

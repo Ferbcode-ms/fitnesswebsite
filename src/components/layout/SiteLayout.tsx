@@ -4,6 +4,9 @@ import { usePathname } from "next/navigation";
 import { Header } from "./Header";
 import { Footer } from "./Footer";
 import { SmoothScroll } from "./SmoothScroll";
+import { SitePreloader } from "./SitePreloader";
+import { PageTransition } from "./PageTransition";
+import { CookieBanner } from "@/components/ui/CookieBanner";
 import { cn } from "@/lib/utils";
 
 interface SiteSettings {
@@ -17,8 +20,6 @@ interface SiteSettings {
   logo_url?: string | null;
   instagram_url?: string | null;
   facebook_url?: string | null;
-  online_coaching_summary?: string;
-  in_person_summary?: string;
   footer_text?: string | null;
 }
 
@@ -39,16 +40,20 @@ export function SiteLayout({ children, settings }: SiteLayoutProps) {
 
   return (
     <>
+      <SitePreloader />
       <SmoothScroll />
       <Header settings={settings} />
-      <main
-        id="main-content"
-        className={cn("flex-1", !isHome && "pt-[var(--header-height-desktop)]")}
-        suppressHydrationWarning
-      >
-        {children}
-      </main>
-      <Footer settings={settings} />
+      <PageTransition>
+        <main
+          id="main-content"
+          className={cn("flex-1", !isHome && "pt-[var(--header-height-desktop)]")}
+          suppressHydrationWarning
+        >
+          {children}
+        </main>
+        <Footer settings={settings} />
+      </PageTransition>
+      <CookieBanner />
     </>
   );
 }

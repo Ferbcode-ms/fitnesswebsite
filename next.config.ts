@@ -51,6 +51,30 @@ const nextConfig: (phase: string) => NextConfig = (phase) => {
         },
       ],
     },
+    async redirects() {
+      return [
+        {
+          source: "/classes",
+          destination: "/personal-training",
+          permanent: true,
+        },
+        {
+          source: "/services",
+          destination: "/personal-training",
+          permanent: true,
+        },
+        {
+          source: "/single-service",
+          destination: "/personal-training",
+          permanent: true,
+        },
+        {
+          source: "/packages",
+          destination: "/pricing",
+          permanent: true,
+        },
+      ];
+    },
     async headers() {
       return [
         {

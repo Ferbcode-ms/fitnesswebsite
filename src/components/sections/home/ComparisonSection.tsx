@@ -271,9 +271,8 @@ export function ComparisonSection({ title, enabled = true }: ComparisonSectionPr
             )}
           </EditorialHeading>
           <p className="mt-4 md:mt-6 text-[16px] md:text-[17.456px] leading-[1.6] text-[var(--color-burgundy)]">
-            We build strong bodies, sharp mindsets, and sustainable energy.
-            Expect structured progressive strength training, lean muscle sculpting,
-            science-backed nutrition, and that post-session glow you can&apos;t fake.
+            Private, one-to-one personal training delivered straight to your living room, compound, or villa in Doha.
+            No gym commutes, no crowds, and zero guesswork—just focused coaching tailored exclusively to your body.
           </p>
         </div>
 
@@ -310,15 +309,15 @@ export function ComparisonSection({ title, enabled = true }: ComparisonSectionPr
               <ul className="mt-6 flex flex-col gap-4 text-[15px] md:text-[17px] leading-[1.5] text-[var(--color-burgundy)]">
                 <li className="flex items-start gap-3">
                   <span className="text-[var(--color-burgundy)] font-bold">•</span>
-                  <span>Random gym routines with no clear plan or progression</span>
+                  <span>Crowded commercial gyms, busy traffic &amp; lost commute time across Doha</span>
                 </li>
                 <li className="flex items-start gap-3">
                   <span className="text-[var(--color-burgundy)] font-bold">•</span>
-                  <span>Crash diets and quick-fix challenges that leave you drained</span>
+                  <span>Generic workout plans and group classes that ignore your individual anatomy</span>
                 </li>
                 <li className="flex items-start gap-3">
                   <span className="text-[var(--color-burgundy)] font-bold">•</span>
-                  <span>Feeling intimidated, overwhelmed, or bored in the free-weights area</span>
+                  <span>Feeling self-conscious or intimidated in free-weight areas without private guidance</span>
                 </li>
               </ul>
             </Card>
@@ -337,15 +336,15 @@ export function ComparisonSection({ title, enabled = true }: ComparisonSectionPr
               <ul className="mt-6 flex flex-col gap-4 text-[15px] md:text-[17px] leading-[1.5] text-[var(--color-blush)]">
                 <li className="flex items-start gap-3">
                   <span className="text-[var(--color-blush)] font-bold">✓</span>
-                  <span>Visible muscle tone, functional strength &amp; metabolic vitality</span>
+                  <span>1-on-1 private coaching in the comfort and privacy of your own home in Doha</span>
                 </li>
                 <li className="flex items-start gap-3">
                   <span className="text-[var(--color-blush)] font-bold">✓</span>
-                  <span>Custom workout programming that fits your real weekly schedule</span>
+                  <span>All training equipment brought straight to your door by an IFBB Elite Pro coach</span>
                 </li>
                 <li className="flex items-start gap-3">
                   <span className="text-[var(--color-blush)] font-bold">✓</span>
-                  <span>A coaching environment that feels empowering, supportive, and personal</span>
+                  <span>A bespoke, progressive strength plan tailored to your personal goals &amp; schedule</span>
                 </li>
               </ul>
             </Card>
@@ -389,11 +388,11 @@ export function ComparisonSection({ title, enabled = true }: ComparisonSectionPr
             size="h2"
             className="text-[var(--color-burgundy)]"
           >
-            COACHING WAS BUILT for WOMEN WHO WANT RESULTS.
+            IN-HOME COACHING BUILT for WOMEN WHO WANT REAL RESULTS.
           </EditorialHeading>
 
           <p className="mt-4 text-[17px] md:text-[22.64px] font-medium leading-[1.4] text-[var(--color-burgundy)]">
-            Personalised programming. Expert guidance. Maximum confidence.
+            Personalised in-home training. Expert IFBB Pro instruction. Maximum privacy and convenience.
           </p>
 
           <div ref={ctaBtnRef} className="mt-8">
@@ -403,7 +402,7 @@ export function ComparisonSection({ title, enabled = true }: ComparisonSectionPr
               size="lg"
               className="font-[family-name:var(--font-display)] text-[16px] tracking-[var(--tracking-display)]"
             >
-              Book Your Consultation
+              Book In-Home Consultation
             </Button>
           </div>
         </div>

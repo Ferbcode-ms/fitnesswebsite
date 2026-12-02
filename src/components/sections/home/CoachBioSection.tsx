@@ -47,9 +47,9 @@ export function CoachBioSection({ coachName: customCoachName, bioTitle, bioImage
               </p>
               <p>
                 My approach bridges science-based progressive resistance training with
-                sustainable nutrition principles. Whether we work together online or in
-                the private studio, my mission is to give you the guidance, technique,
-                and confidence to feel genuinely strong.
+                personalized biomechanical coaching. By bringing private one-to-one
+                training directly to your home anywhere across Doha, my mission is to
+                give you the technique, accountability, and confidence to feel genuinely strong.
               </p>
               <p>
                 No intimidation. No guesswork. Just dedicated, compassionate coaching

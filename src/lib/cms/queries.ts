@@ -108,7 +108,12 @@ export const getSiteSettings = cache(async function getSiteSettings() {
         description: row.description || defaults.description,
         contact_email: row.contact_email && !row.contact_email.includes("[email@") ? row.contact_email : defaults.contact_email,
         phone_number: row.phone_number && !row.phone_number.startsWith("[") ? row.phone_number : defaults.phone_number,
-        location: row.location && !row.location.startsWith("[") ? row.location : defaults.location,
+        location:
+          row.location &&
+          !row.location.startsWith("[") &&
+          !/studio|online/i.test(row.location)
+            ? row.location
+            : defaults.location,
         logo_url: optimizeCloudinaryUrl(row.logo_url) || null,
         instagram_url: row.instagram_url && !row.instagram_url.startsWith("[") ? row.instagram_url : defaults.instagram_url,
         facebook_url: row.facebook_url && !row.facebook_url.startsWith("[") ? row.facebook_url : defaults.facebook_url,

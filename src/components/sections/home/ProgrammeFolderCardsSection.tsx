@@ -52,10 +52,74 @@ interface ProgrammeFolderCardsSectionProps {
   }>;
 }
 
+const DEFAULT_FOLDER_CARDS = [
+  {
+    tabLabel: "60-MIN SESSION",
+    tabAlign: "left" as const,
+    bgTheme: "burgundy" as const,
+    eyebrow: "SINGLE PRIVATE SESSION • DOHA IN-HOME",
+    title: "60-MIN SINGLE SESSION",
+    paragraphs: [
+      "60 Minutes • 1 Private In-Home Session",
+      "Full Movement & Posture Assessment",
+      "All Resistance Equipment Brought to You",
+      "Hands-On Biomechanics & Form Coaching",
+    ],
+    ctaLabel: "BOOK 60-MIN SESSION",
+    ctaHref: "/appointments?package=single-session",
+    ctaVariant: "outline-cream" as const,
+    imageSrc: "/images/card-foundations.jpg",
+    imageAlt: "60-Minute Private In-Home Personal Training Session",
+  },
+  {
+    tabLabel: "8 SESSIONS • 4 WEEKS",
+    tabAlign: "center" as const,
+    bgTheme: "blush" as const,
+    eyebrow: "2 SESSIONS / WEEK • MOST POPULAR",
+    title: "8 SESSIONS PACKAGE",
+    paragraphs: [
+      "8 Private 60-Min In-Home Sessions (4 Weeks)",
+      "Custom Strength & Recomposition Split",
+      "Equipment Brought to Your Doorstep",
+      "Direct Coach WhatsApp Support",
+    ],
+    ctaLabel: "SELECT 8 SESSIONS",
+    ctaHref: "/appointments?package=8-sessions",
+    ctaVariant: "primary" as const,
+    imageSrc: "/images/card-strength.jpg",
+    imageAlt: "8 Sessions 4-Week In-Home Strength Package",
+  },
+  {
+    tabLabel: "12 SESSIONS • 6 WEEKS",
+    tabAlign: "right" as const,
+    bgTheme: "sand" as const,
+    eyebrow: "2–3 SESSIONS / WEEK • FULL TRANSFORMATION",
+    title: "6-WEEK (12 SESSIONS) PROGRAM",
+    paragraphs: [
+      "12 Private 60-Min In-Home Sessions (6 Weeks)",
+      "Progressive Overload & Body Sculpting",
+      "Weekly Body Composition & Progress Tracking",
+      "Includes IFBB Elite Pro Posing (Optional)",
+    ],
+    ctaLabel: "SELECT 6-WEEK PROGRAM",
+    ctaHref: "/appointments?package=12-sessions",
+    ctaVariant: "primary" as const,
+    imageSrc: "/images/card-hybrid.jpg",
+    imageAlt: "6-Week 12 Sessions Transformation Program",
+  },
+];
+
 export function ProgrammeFolderCardsSection({ classes }: ProgrammeFolderCardsSectionProps = {}) {
+  const validClasses = (classes || []).filter(
+    (item) =>
+      !/foundations|strength & sculpt|hybrid athlete|hypertrophy|macro architecture|gym anxiety|video form|studio|online/i.test(
+        `${item.title} ${item.subtitle} ${item.description} ${(item.specs || []).join(" ")}`
+      )
+  );
+
   const displayCards =
-    classes && classes.length > 0
-      ? classes.map((item, idx) => {
+    validClasses.length > 0
+      ? validClasses.map((item, idx) => {
           const themes: Array<"burgundy" | "blush" | "sand"> = ["burgundy", "blush", "sand"];
           const aligns: Array<"left" | "center" | "right"> = ["left", "center", "right"];
           return {
@@ -65,14 +129,14 @@ export function ProgrammeFolderCardsSection({ classes }: ProgrammeFolderCardsSec
             eyebrow: item.subtitle,
             title: item.title,
             paragraphs: item.specs && item.specs.length > 0 ? item.specs : [item.description],
-            ctaLabel: item.cta_text || "APPLY FOR PROGRAMME",
+            ctaLabel: item.cta_text || "APPLY FOR SESSIONS",
             ctaHref: item.cta_link || "/appointments",
             ctaVariant: idx === 0 ? ("outline-cream" as const) : ("primary" as const),
             imageSrc: item.image_url ? optimizeCloudinaryUrl(item.image_url, { width: 800 }) || item.image_url : null,
             imageAlt: item.title,
           };
         })
-      : [];
+      : DEFAULT_FOLDER_CARDS;
 
   return (
     <section className="relative w-full bg-[var(--color-cream)] py-16 md:py-24 text-[var(--color-burgundy)]">
@@ -168,9 +232,9 @@ export function ProgrammeFolderCardsSection({ classes }: ProgrammeFolderCardsSec
             </EditorialHeading>
 
             <p className="mt-4 text-[16px] md:text-[18px] leading-[1.6] text-[var(--color-burgundy)]">
-              Every woman&apos;s lifestyle and training baseline is unique.
-              Whether you want the flexibility of online coaching or the hands-on
-              coaching of in-person training, we&apos;ll build the ideal roadmap for you.
+              Every woman&apos;s lifestyle, home layout, and training baseline is unique.
+              Coach Judy travels directly to your residence anywhere across Doha with all
+              necessary training equipment to build the ideal personal training roadmap for you.
             </p>
 
             <div className="mt-6 md:mt-8">
@@ -180,7 +244,7 @@ export function ProgrammeFolderCardsSection({ classes }: ProgrammeFolderCardsSec
                 size="lg"
                 className="font-[family-name:var(--font-display)] tracking-[var(--tracking-display)]"
               >
-                Start Your Journey
+                Book In-Home Consultation
               </Button>
             </div>
           </div>

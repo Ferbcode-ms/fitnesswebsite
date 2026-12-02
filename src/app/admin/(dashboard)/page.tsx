@@ -20,7 +20,7 @@ export default async function AdminOverviewPage() {
     {
       label: "Published Services",
       value: stats.publishedServices,
-      description: "Active online & in-studio tiers",
+      description: "Active in-home packages & tiers",
       icon: Sparkles,
       href: "/admin/services",
       color: "bg-amber-500",
@@ -28,7 +28,7 @@ export default async function AdminOverviewPage() {
     {
       label: "Signature Classes",
       value: stats.publishedClasses,
-      description: "Live training programmes",
+      description: "In-home coaching pillars",
       icon: Dumbbell,
       href: "/admin/classes",
       color: "bg-emerald-600",
