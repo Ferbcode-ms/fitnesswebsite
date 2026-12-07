@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
+import { createClient, isSupabaseConfigured, requireAdmin } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getSiteSettings, clearCmsCache } from "./queries";
 import { cloudinary } from "@/lib/cloudinary";
@@ -34,13 +34,11 @@ function formatZodErrors(error: z.ZodError): { errors: Record<string, string>; m
 }
 
 /**
- * Helper to obtain admin-privileged client for mutations when service role key is present
+ * Authorize caller as a verified admin before returning a database client.
  */
-async function getAdminDb() {
-  if (process.env.SUPABASE_SERVICE_ROLE_KEY) {
-    return createAdminClient();
-  }
-  return await createClient();
+async function getAuthorizedAdminDb() {
+  const admin = await requireAdmin();
+  return admin?.db ?? null;
 }
 
 /**
@@ -159,7 +157,10 @@ export async function updateSiteSettingsAction(rawValues: Record<string, unknown
   }
 
   try {
-    const db = await getAdminDb();
+    const db = await getAuthorizedAdminDb();
+    if (!db) {
+      return { success: false, message: "Unauthorized admin access." };
+    }
 
     // Query for existing singleton row
     const { data: existingRows, error: fetchErr } = await db
@@ -216,14 +217,13 @@ export async function updateSiteSettingsAction(rawValues: Record<string, unknown
     clearCmsCache("site_settings");
     revalidatePath("/", "layout");
     revalidatePath("/");
+    revalidatePath("/personal-training");
+    revalidatePath("/pricing");
     revalidatePath("/about");
-    revalidatePath("/classes");
-    revalidatePath("/services");
-    revalidatePath("/single-service");
+    revalidatePath("/testimonials");
     revalidatePath("/contact");
     revalidatePath("/appointments");
     revalidatePath("/admin/settings");
-    revalidatePath("/admin/contact");
     return { success: true, message: "Site settings updated successfully." };
   } catch (err: unknown) {
     const msg =
@@ -252,7 +252,10 @@ export async function saveClassAction(rawValues: Record<string, unknown>): Promi
   }
 
   try {
-    const db = await getAdminDb();
+    const db = await getAuthorizedAdminDb();
+    if (!db) {
+      return { success: false, message: "Unauthorized admin access." };
+    }
     const payload = {
       ...parsed.data,
       updated_at: new Date().toISOString(),
@@ -282,7 +285,10 @@ export async function deleteClassAction(id: string): Promise<ActionResult> {
   }
 
   try {
-    const db = await getAdminDb();
+    const db = await getAuthorizedAdminDb();
+    if (!db) {
+      return { success: false, message: "Unauthorized admin access." };
+    }
     const { error } = await db.from("classes").delete().eq("id", id);
     if (error) throw error;
 
@@ -311,7 +317,10 @@ export async function saveServiceAction(rawValues: Record<string, unknown>): Pro
   }
 
   try {
-    const db = await getAdminDb();
+    const db = await getAuthorizedAdminDb();
+    if (!db) {
+      return { success: false, message: "Unauthorized admin access." };
+    }
     const payload = {
       ...parsed.data,
       updated_at: new Date().toISOString(),
@@ -323,10 +332,10 @@ export async function saveServiceAction(rawValues: Record<string, unknown>): Pro
     if (error) throw error;
 
     clearCmsCache("services");
-    revalidatePath("/services");
-    revalidatePath("/single-service");
+    revalidatePath("/pricing");
+    revalidatePath("/personal-training");
     revalidatePath("/");
-    return { success: true, message: "Service saved successfully." };
+    return { success: true, message: "Package saved successfully." };
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : "Failed to save service.";
     return { success: false, message: msg };
@@ -342,15 +351,18 @@ export async function deleteServiceAction(id: string): Promise<ActionResult> {
   }
 
   try {
-    const db = await getAdminDb();
+    const db = await getAuthorizedAdminDb();
+    if (!db) {
+      return { success: false, message: "Unauthorized admin access." };
+    }
     const { error } = await db.from("services").delete().eq("id", id);
     if (error) throw error;
 
     clearCmsCache("services");
-    revalidatePath("/services");
-    revalidatePath("/single-service");
+    revalidatePath("/pricing");
+    revalidatePath("/personal-training");
     revalidatePath("/");
-    return { success: true, message: "Service deleted successfully." };
+    return { success: true, message: "Package deleted successfully." };
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : "Failed to delete service.";
     return { success: false, message: msg };
@@ -372,7 +384,10 @@ export async function saveTestimonialAction(rawValues: Record<string, unknown>):
   }
 
   try {
-    const db = await getAdminDb();
+    const db = await getAuthorizedAdminDb();
+    if (!db) {
+      return { success: false, message: "Unauthorized admin access." };
+    }
     const payload = {
       ...parsed.data,
       updated_at: new Date().toISOString(),
@@ -386,7 +401,7 @@ export async function saveTestimonialAction(rawValues: Record<string, unknown>):
     clearCmsCache("testimonials");
     revalidatePath("/");
     revalidatePath("/about");
-    revalidatePath("/classes");
+    revalidatePath("/testimonials");
     return { success: true, message: "Testimonial saved successfully." };
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : "Failed to save testimonial.";
@@ -403,14 +418,17 @@ export async function deleteTestimonialAction(id: string): Promise<ActionResult>
   }
 
   try {
-    const db = await getAdminDb();
+    const db = await getAuthorizedAdminDb();
+    if (!db) {
+      return { success: false, message: "Unauthorized admin access." };
+    }
     const { error } = await db.from("testimonials").delete().eq("id", id);
     if (error) throw error;
 
     clearCmsCache("testimonials");
     revalidatePath("/");
     revalidatePath("/about");
-    revalidatePath("/classes");
+    revalidatePath("/testimonials");
     return { success: true, message: "Testimonial deleted successfully." };
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : "Failed to delete testimonial.";
@@ -431,7 +449,10 @@ export async function updateAppointmentStatusAction(
   }
 
   try {
-    const db = await getAdminDb();
+    const db = await getAuthorizedAdminDb();
+    if (!db) {
+      return { success: false, message: "Unauthorized admin access." };
+    }
     const updatePayload: Record<string, unknown> = {
       status,
       updated_at: new Date().toISOString(),
@@ -457,7 +478,10 @@ export async function deleteAppointmentAction(id: string): Promise<ActionResult>
   }
 
   try {
-    const db = await getAdminDb();
+    const db = await getAuthorizedAdminDb();
+    if (!db) {
+      return { success: false, message: "Unauthorized admin access." };
+    }
     const { error } = await db.from("appointments").delete().eq("id", id);
     if (error) throw error;
 
@@ -483,7 +507,10 @@ export async function saveSeoAction(rawValues: Record<string, unknown>): Promise
   }
 
   try {
-    const db = await getAdminDb();
+    const db = await getAuthorizedAdminDb();
+    if (!db) {
+      return { success: false, message: "Unauthorized admin access." };
+    }
     const { error } = await db.from("pages").upsert(
       {
         ...parsed.data,
@@ -522,7 +549,32 @@ export async function savePageSectionAction(
   }
 
   try {
-    const db = await getAdminDb();
+    const db = await getAuthorizedAdminDb();
+    if (!db) {
+      return { success: false, message: "Unauthorized admin access." };
+    }
+
+    // Ensure parent page row exists so page_sections foreign key never fails for custom slugs
+    const { data: existingPage } = await db
+      .from("pages")
+      .select("slug")
+      .eq("slug", pageSlug)
+      .maybeSingle();
+
+    if (!existingPage) {
+      const readableTitle = pageSlug
+        .replace(/-/g, " ")
+        .replace(/\b\w/g, (c) => c.toUpperCase());
+      await db.from("pages").insert({
+        slug: pageSlug,
+        title: readableTitle,
+        meta_title: `${readableTitle} | Judy Yamout Personal Training`,
+        meta_description: `Private 1-on-1 in-home personal training in Doha, Qatar by Coach Judy Yamout.`,
+        canonical_url: pageSlug === "home" ? "/" : `/${pageSlug}`,
+        status: "published",
+      });
+    }
+
     const { error } = await db.from("page_sections").upsert(
       {
         page_slug: pageSlug,
@@ -562,7 +614,10 @@ export async function deleteMediaAssetAction(publicId: string, secureUrl: string
   }
 
   try {
-    const db = await getAdminDb();
+    const db = await getAuthorizedAdminDb();
+    if (!db) {
+      return { success: false, message: "Unauthorized admin access." };
+    }
 
     // Check references in classes, services, testimonials
     const [classesCount, servicesCount, testCount] = await Promise.all([

@@ -6,6 +6,9 @@ export const metadata: Metadata = {
   title: "Accessibility Statement",
   description:
     "Our commitment to digital accessibility under WCAG 2.2 Level AA and Qatar MADA e-accessibility guidelines, accessible features, and reporting barriers.",
+  alternates: {
+    canonical: "/accessibility",
+  },
 };
 
 export default function AccessibilityPage() {

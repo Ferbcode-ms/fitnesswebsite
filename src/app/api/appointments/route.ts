@@ -3,7 +3,11 @@ import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getSiteSettings } from "@/lib/cms/queries";
 import { siteConfig } from "@/config/site";
-import { formatPhoneForWhatsApp } from "@/lib/utils";
+import {
+  buildNotificationEmail,
+  getResendConfig,
+  sendResendEmail,
+} from "@/lib/email/resend";
 
 interface AppointmentRequestBody {
   fullName?: string;
@@ -15,6 +19,7 @@ interface AppointmentRequestBody {
   preferredDays?: string;
   preferredTime?: string;
   additionalInfo?: string;
+  website?: string;
   // Legacy / fallback fields
   sessionType?: string;
   locationPreference?: string;
@@ -29,19 +34,27 @@ export async function POST(request: Request) {
   try {
     const body: AppointmentRequestBody = await request.json();
 
+    // Silent honeypot drop for automated spam bots
+    if (typeof body.website === "string" && body.website.trim().length > 0) {
+      return NextResponse.json({
+        success: true,
+        message: "Your in-home training enquiry has been received!",
+      });
+    }
+
     const errors: Record<string, string> = {};
 
-    const fullName = (body.fullName || "").trim();
-    const email = (body.email || "").trim();
-    const phone = (body.phone || "").trim();
-    const selectedPackage = body.selectedPackage || body.sessionType || "Initial In-Home Consultation & Assessment";
-    const serviceLocation = (body.serviceLocation || body.locationPreference || "").trim();
-    const fitnessGoals = (body.fitnessGoals || "").trim();
-    const preferredDays = (body.preferredDays || body.datePreference || "").trim();
-    const preferredTime = body.preferredTime || body.timeOfDay || "Morning (6:00 AM - 10:00 AM)";
-    const additionalInfo = (body.additionalInfo || body.notes || "").trim();
+    const fullName = (body.fullName || "").trim().slice(0, 120);
+    const email = (body.email || "").trim().slice(0, 180);
+    const phone = (body.phone || "").trim().slice(0, 40);
+    const selectedPackage = (body.selectedPackage || body.sessionType || "Initial In-Home Consultation & Assessment").slice(0, 120);
+    const serviceLocation = (body.serviceLocation || body.locationPreference || "").trim().slice(0, 160);
+    const fitnessGoals = (body.fitnessGoals || "").trim().slice(0, 200);
+    const preferredDays = (body.preferredDays || body.datePreference || "").trim().slice(0, 120);
+    const preferredTime = (body.preferredTime || body.timeOfDay || "Morning (6:00 AM - 10:00 AM)").slice(0, 80);
+    const additionalInfo = (body.additionalInfo || body.notes || "").trim().slice(0, 2000);
 
-    if (!fullName) {
+    if (!fullName || fullName.length < 2) {
       errors.fullName = "Please enter your full name.";
     }
 
@@ -51,8 +64,8 @@ export async function POST(request: Request) {
       errors.email = "Please enter a valid email address.";
     }
 
-    if (!phone) {
-      errors.phone = "Phone or WhatsApp number is required for booking.";
+    if (!phone || phone.replace(/\D/g, "").length < 6) {
+      errors.phone = "Please enter a valid phone number (at least 6 digits).";
     }
 
     if (!serviceLocation) {
@@ -110,49 +123,76 @@ export async function POST(request: Request) {
       }
     }
 
-    // Resolve Admin WhatsApp Phone Number from CMS settings, env, or default
-    let adminPhone = siteConfig.phoneNumber;
+    // Resolve Admin email from CMS settings or defaults
+    let cmsContactEmail = "";
     try {
       const settings = await getSiteSettings();
-      if (settings?.phone_number) {
-        adminPhone = settings.phone_number;
+      if (settings?.contact_email) {
+        cmsContactEmail = settings.contact_email;
       }
     } catch (settingsErr) {
-      console.error("Failed to load site settings for WhatsApp phone:", settingsErr);
-    }
-    if (process.env.ADMIN_WHATSAPP_NUMBER) {
-      adminPhone = process.env.ADMIN_WHATSAPP_NUMBER;
+      console.error("Failed to load site settings for contact details:", settingsErr);
     }
 
-    // Compose formatted WhatsApp message for Judy Yamout
-    const messageLines = [
-      `*NEW 1-ON-1 IN-HOME TRAINING ENQUIRY*`,
-      `----------------------------------------`,
-      `*Client Name:* ${fullName}`,
-      `*Phone / WhatsApp:* ${phone}`,
-      `*Email:* ${email}`,
-      `*Selected Package:* ${selectedPackage}`,
-      `*Home Location (Doha):* ${serviceLocation}`,
-      `*Fitness Goals:* ${fitnessGoals || "General Fitness & Health"}`,
-      `*Preferred Training Days:* ${preferredDays || "Flexible"}`,
-      `*Preferred Time:* ${preferredTime}`,
-    ];
-    if (additionalInfo) {
-      messageLines.push(`*Additional Information:* ${additionalInfo}`);
-    }
-    messageLines.push(`----------------------------------------`);
-    messageLines.push(`_Submitted via Judy Yamout In-Home Training Booking Portal_`);
+    // Send email notifications via Resend when configured
+    let emailSent = false;
+    const resendConfig = getResendConfig();
+    if (resendConfig.enabled) {
+      const adminEmail =
+        resendConfig.adminTo || cmsContactEmail || siteConfig.contactEmail;
 
-    const waText = messageLines.join("\n");
-    const waNumber = formatPhoneForWhatsApp(adminPhone);
-    const whatsappUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(waText)}`;
+      const adminEmailContent = buildNotificationEmail(
+        "New In-Home Training Enquiry",
+        "A client submitted a 1-on-1 in-home personal training booking request.",
+        [
+          { label: "Client Name", value: fullName },
+          { label: "Email", value: email },
+          { label: "Phone / WhatsApp", value: phone },
+          { label: "Selected Package", value: selectedPackage },
+          { label: "Home Location", value: serviceLocation },
+          { label: "Fitness Goals", value: fitnessGoals || "General Fitness & Health" },
+          { label: "Preferred Days", value: preferredDays || "Flexible" },
+          { label: "Preferred Time", value: preferredTime },
+          { label: "Additional Notes", value: additionalInfo },
+        ]
+      );
+
+      const adminResult = await sendResendEmail({
+        to: adminEmail,
+        subject: `New Booking Enquiry: ${fullName} (${selectedPackage})`,
+        html: adminEmailContent.html,
+        text: adminEmailContent.text,
+        replyTo: email,
+      });
+      emailSent = adminResult.sent;
+
+      if (resendConfig.canEmailClients) {
+        const clientEmailContent = buildNotificationEmail(
+          "Booking Request Received",
+          `Hi ${fullName}, thank you for contacting Coach Judy Yamout. We have received your in-home personal training request and will confirm your schedule shortly.`,
+          [
+            { label: "Selected Package", value: selectedPackage },
+            { label: "Home Location", value: serviceLocation },
+            { label: "Preferred Days", value: preferredDays || "Flexible" },
+            { label: "Preferred Time", value: preferredTime },
+          ]
+        );
+
+        await sendResendEmail({
+          to: email,
+          subject: "Your In-Home Personal Training Request — Judy Yamout",
+          html: clientEmailContent.html,
+          text: clientEmailContent.text,
+          replyTo: adminEmail,
+        });
+      }
+    }
 
     return NextResponse.json({
       success: true,
-      message: "Your in-home training enquiry has been received! We will connect with you via WhatsApp to confirm your schedule.",
+      message: "Your in-home training enquiry has been received! Coach Judy Yamout will review your schedule and follow up shortly.",
       appointmentId,
-      whatsappUrl,
-      adminPhone,
+      emailSent,
       details: {
         fullName,
         email,

@@ -71,7 +71,7 @@ export function AboutProblemSection({
                 <div className="relative h-[280px] sm:h-[360px] rounded-[10px] overflow-hidden border border-[var(--color-blush)]/20 shadow-md">
                   <Image
                     src={optimizeCloudinaryUrl(image1Src, { width: 600 }) || image1Src}
-                    alt="Strength training"
+                    alt="Women's progressive strength training technique in private coaching"
                     fill
                     sizes="(max-width: 1024px) 50vw, 25vw"
                     className="object-cover"
@@ -82,7 +82,7 @@ export function AboutProblemSection({
                 <div className="relative h-[280px] sm:h-[360px] rounded-[10px] overflow-hidden border border-[var(--color-blush)]/20 shadow-md mt-6">
                   <Image
                     src={optimizeCloudinaryUrl(image2Src, { width: 600 }) || image2Src}
-                    alt="Fitness coaching"
+                    alt="One-to-one female personal fitness coaching in Doha"
                     fill
                     sizes="(max-width: 1024px) 50vw, 25vw"
                     className="object-cover"

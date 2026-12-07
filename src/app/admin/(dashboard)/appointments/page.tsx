@@ -5,7 +5,7 @@ import { AdminCard } from "@/components/admin/AdminCard";
 import { StatusBadge } from "@/components/admin/StatusBadge";
 import { updateAppointmentStatusAction, deleteAppointmentAction } from "@/lib/cms/actions";
 import { formatPhoneForWhatsApp } from "@/lib/utils";
-import { Search, Mail, Phone, Calendar, Clock, MapPin, Trash2, CheckCircle2, AlertCircle, MessageCircle } from "lucide-react";
+import { Search, Mail, Phone, Calendar, Clock, MapPin, Trash2, CheckCircle2, AlertCircle, MessageCircle, ChevronLeft, ChevronRight } from "lucide-react";
 
 interface AppointmentItem {
   id: string;
@@ -25,17 +25,42 @@ export default function AdminAppointmentsManager() {
   const [appointments, setAppointments] = useState<AppointmentItem[]>([]);
   const [filterStatus, setFilterStatus] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalCount, setTotalCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [actionMsg, setActionMsg] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
   useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(searchQuery.trim());
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
+
+  useEffect(() => {
     let ignore = false;
     setLoading(true);
-    fetch(`/api/admin/appointments?status=${filterStatus}`)
+    const params = new URLSearchParams({
+      status: filterStatus,
+      page: String(page),
+      pageSize: "10",
+    });
+    if (debouncedSearch) {
+      params.set("search", debouncedSearch);
+    }
+
+    fetch(`/api/admin/appointments?${params.toString()}`)
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (!ignore && data?.appointments) {
           setAppointments(data.appointments);
+          setTotalCount(data.total ?? data.appointments.length);
+          setTotalPages(data.totalPages ?? 1);
+          if (typeof data.page === "number" && data.page !== page) {
+            setPage(data.page);
+          }
         }
       })
       .catch(() => {})
@@ -46,7 +71,7 @@ export default function AdminAppointmentsManager() {
     return () => {
       ignore = true;
     };
-  }, [filterStatus]);
+  }, [filterStatus, debouncedSearch, page]);
 
   const handleStatusChange = async (id: string, newStatus: "new" | "contacted" | "completed" | "cancelled") => {
     const res = await updateAppointmentStatusAction(id, newStatus);
@@ -64,22 +89,14 @@ export default function AdminAppointmentsManager() {
     const res = await deleteAppointmentAction(id);
     if (res.success) {
       setAppointments(appointments.filter((a) => a.id !== id));
+      setTotalCount((c) => Math.max(0, c - 1));
       setActionMsg({ type: "success", text: "Inquiry deleted." });
     } else {
       setActionMsg({ type: "error", text: res.message || "Failed to delete inquiry." });
     }
   };
 
-  const filteredAppointments = appointments.filter((apt) => {
-    if (!searchQuery) return true;
-    const q = searchQuery.toLowerCase();
-    return (
-      apt.full_name.toLowerCase().includes(q) ||
-      apt.email.toLowerCase().includes(q) ||
-      apt.session_type.toLowerCase().includes(q) ||
-      (apt.notes && apt.notes.toLowerCase().includes(q))
-    );
-  });
+  const filteredAppointments = appointments;
 
   return (
     <div className="space-y-6">
@@ -119,7 +136,10 @@ export default function AdminAppointmentsManager() {
           <input
             type="text"
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={(e) => {
+              setSearchQuery(e.target.value);
+              setPage(1);
+            }}
             placeholder="Search by client name, email, or session..."
             className="w-full rounded-lg pl-9 pr-3 py-1.5 text-xs text-gray-800 placeholder-gray-400 focus:outline-none"
           />
@@ -131,7 +151,10 @@ export default function AdminAppointmentsManager() {
           </span>
           <select
             value={filterStatus}
-            onChange={(e) => setFilterStatus(e.target.value)}
+            onChange={(e) => {
+              setFilterStatus(e.target.value);
+              setPage(1);
+            }}
             className="rounded-lg border border-[#E8DFD8] bg-white px-3 py-1.5 text-xs font-medium text-gray-700 focus:border-[var(--color-burgundy)] focus:outline-none"
           >
             <option value="all">All Inquiries</option>
@@ -253,6 +276,32 @@ export default function AdminAppointmentsManager() {
               </div>
             </AdminCard>
           ))}
+
+          {totalPages > 1 && (
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 rounded-xl border border-[#E8DFD8] bg-white px-4 py-3 text-xs">
+              <span className="font-mono text-gray-500">
+                Page {page} of {totalPages} ({totalCount} total)
+              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={page <= 1}
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#E8DFD8] px-3 py-1.5 font-semibold text-[var(--color-burgundy)] hover:bg-[#FBF8F5] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+                >
+                  <ChevronLeft className="h-3.5 w-3.5" /> Prev
+                </button>
+                <button
+                  type="button"
+                  disabled={page >= totalPages}
+                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#E8DFD8] px-3 py-1.5 font-semibold text-[var(--color-burgundy)] hover:bg-[#FBF8F5] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+                >
+                  Next <ChevronRight className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       )}
     </div>

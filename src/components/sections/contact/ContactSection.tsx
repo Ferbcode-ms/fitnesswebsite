@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { EditorialHeading } from "@/components/ui/EditorialHeading";
 import { ContactForm } from "@/components/forms/ContactForm";
 import { siteConfig } from "@/config/site";
@@ -97,6 +98,19 @@ export function ContactSection({ settings }: ContactSectionProps = {}) {
                   </span>
                 </div>
               </div>
+            </div>
+
+            {/* Quick Internal Links */}
+            <div className="mt-10 pt-6 border-t border-[var(--color-blush)]/20 flex flex-wrap gap-x-5 gap-y-2 font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-wider text-[var(--color-blush)]">
+              <Link href="/personal-training" className="underline underline-offset-4 hover:opacity-80">
+                Personal Training
+              </Link>
+              <Link href="/pricing" className="underline underline-offset-4 hover:opacity-80">
+                Packages &amp; Pricing
+              </Link>
+              <Link href="/appointments" className="underline underline-offset-4 hover:opacity-80">
+                Book Consultation
+              </Link>
             </div>
           </div>
         </div>

@@ -9,47 +9,47 @@ import Link from "next/link";
 
 export default function AdminAboutEditor() {
   // Hero Section
-  const [heroHeading, setHeroHeading] = useState("FOUNDED ON SCIENCE, DRIVEN BY SISTERHOOD.");
-  const [heroSubtitle, setHeroSubtitle] = useState("We reject toxic diet trends and punishing cardio loops in favour of progressive strength, metabolic health, and lifelong physical autonomy.");
+  const [heroHeading, setHeroHeading] = useState("IFBB ELITE PRO COACHING IN DOHA.");
+  const [heroSubtitle, setHeroSubtitle] = useState("Private, tailored 1-on-1 personal training brought directly into the comfort and privacy of your home across Doha, Qatar.");
   const [heroImage, setHeroImage] = useState("");
 
   // Problem Section
-  const [problemHeading, setProblemHeading] = useState("THE FITNESS INDUSTRY LIED TO WOMEN.");
-  const [problemText, setProblemText] = useState("For decades, women were sold 1,200-calorie starvation diets, endless treadmill hours, and fear-based marketing that equated strength with bulkiness. We are here to change that narrative permanently.");
+  const [problemHeading, setProblemHeading] = useState("CROWDED GYMS AREN'T BUILT FOR YOU.");
+  const [problemText, setProblemText] = useState("Skip traffic, crowded floors, and intimidating cookie-cutter gym routines. Every session comes directly to your doorstep with specialized equipment and undivided focus.");
   const [problemImage1, setProblemImage1] = useState("");
   const [problemImage2, setProblemImage2] = useState("");
 
   // Mission & Stats Section
   const [missionBadge, setMissionBadge] = useState("Our Mission & Commitment");
-  const [missionHeading, setMissionHeading] = useState("BUILDING CONFIDENCE THROUGH EVIDENCE-BASED STRENGTH");
-  const [missionText, setMissionText] = useState("We exist to demystify strength training for women. Every workout programme, nutritional roadmap, and habit check-in is engineered around your physiology, schedule, and personal goals.");
+  const [missionHeading, setMissionHeading] = useState("HIGH-PERFORMANCE IN-HOME STRENGTH");
+  const [missionText, setMissionText] = useState("Every workout plan is tailored around your anatomy, fitness level, and schedule in Doha—delivered 1-on-1 right in your home.");
 
-  const [stat1Value, setStat1Value] = useState("500+");
-  const [stat1Label, setStat1Label] = useState("WOMEN TRAINED");
-  const [stat1Desc, setStat1Desc] = useState("Across personalized 1-on-1 and online hybrid coaching programmes.");
+  const [stat1Value, setStat1Value] = useState("100%");
+  const [stat1Label, setStat1Label] = useState("PRIVATE 1-ON-1");
+  const [stat1Desc, setStat1Desc] = useState("Exclusively tailored in-home sessions across Doha, Qatar.");
 
-  const [stat2Value, setStat2Value] = useState("10,000+");
-  const [stat2Label, setStat2Label] = useState("COACHED SESSIONS");
-  const [stat2Desc, setStat2Desc] = useState("Hands-on technique refinement, form assessments, and movement audits.");
+  const [stat2Value, setStat2Value] = useState("IFBB");
+  const [stat2Label, setStat2Label] = useState("ELITE PRO MEDALLIST");
+  const [stat2Desc, setStat2Desc] = useState("Fitness Bikini 3rd & Fit Model 2nd athlete-led coaching.");
 
   const [stat3Value, setStat3Value] = useState("5-STAR");
-  const [stat3Label, setStat3Label] = useState("CLIENT RATING");
-  const [stat3Desc, setStat3Desc] = useState("Consistent 100% five-star feedback for empowerment and sustainable results.");
+  const [stat3Label, setStat3Label] = useState("DOHA REVIEWS");
+  const [stat3Desc, setStat3Desc] = useState("Trusted by women across West Bay, The Pearl, Lusail, and Al Waab.");
 
   // Philosophy Section
   const [coreBeliefBadge, setCoreBeliefBadge] = useState("Our Core Belief");
-  const [coreBeliefQuote, setCoreBeliefQuote] = useState("STRENGTH IS NOT ABOUT SHRINKING YOURSELF. IT'S ABOUT TAKING UP SPACE, LIFTING HEAVIER, AND FUELING YOUR BODY WITH INTENTION.");
+  const [coreBeliefQuote, setCoreBeliefQuote] = useState("REAL STRENGTH GROWS BEST WHERE YOU FEEL MOST CONFIDENT, FOCUSED, AND SUPPORTED.");
 
-  const [differentHeading, setDifferentHeading] = useState("WHAT MAKES US different");
-  const [differentText, setDifferentText] = useState("Unlike generic templates or one-size-fits-all influencer guides, we treat every client as an individual athlete.");
+  const [differentHeading, setDifferentHeading] = useState("WHAT MAKES THIS different");
+  const [differentText, setDifferentText] = useState("Unlike crowded commercial gyms or generic plans, every in-home session is crafted exclusively around you.");
   const [differentList, setDifferentList] = useState(
-    "Individualized progressive overload tailored to your limb lengths & posture\nEvidence-based nutrition planning with no restrictive crash diets\nDedicated weekly video form reviews and biomechanics audits\nDirect WhatsApp / messaging access with your coach for daily support\nHolistic approach respecting sleep, stress management, and female physiology"
+    "Private 1-on-1 coaching delivered to your home in Doha\nAll resistance equipment sanitized and brought to your door\nProgressive strength & body recomposition tailored to your goals\nIFBB Elite Pro posture, symmetry & competition posing guidance\nFlexible morning through evening scheduling around your lifestyle"
   );
 
   const [forHeading, setForHeading] = useState("WHO THIS IS for");
-  const [forText, setForText] = useState("Designed for women at every stage who want sustainable, empowering strength coaching.");
+  const [forText, setForText] = useState("Designed for women across Doha who prefer private, focused results at home.");
   const [forList, setForList] = useState(
-    "Women tired of spinning their wheels with generic HIIT and endless cardio\nBeginners who want to master barbell and dumbbell lifting safely\nBusy professionals needing efficient, high-yield 45-minute training structures\nMothers returning to fitness seeking postpartum core and pelvic floor strength\nAnyone looking for lifelong consistency and lasting mental resilience"
+    "Women who prefer privacy and comfort over crowded gyms\nBeginners looking for safe, hands-on technique coaching\nBusy professionals and mothers saving commute time\nPostpartum women rebuilding core and pelvic floor strength\nCompetitors seeking IFBB Elite Pro posing & conditioning"
   );
 
   const [saving, setSaving] = useState(false);

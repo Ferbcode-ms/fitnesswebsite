@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
+import { isSupabaseConfigured, requireAdmin } from "@/lib/supabase/server";
 import { AdminLayoutShell } from "@/components/admin/AdminLayoutShell";
 
 export const dynamic = "force-dynamic";
@@ -21,16 +21,13 @@ export default async function AdminDashboardLayout({
 
   if (isSupabaseConfigured()) {
     try {
-      const supabase = await createClient();
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
+      const admin = await requireAdmin();
 
-      if (!user) {
+      if (!admin) {
         redirect("/admin/login");
       }
 
-      userEmail = user.email || null;
+      userEmail = admin.user.email || null;
     } catch (err: unknown) {
       // Allow Next.js internal redirects and dynamic bailout errors to pass through untouched
       if (

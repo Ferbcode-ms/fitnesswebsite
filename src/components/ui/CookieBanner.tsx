@@ -87,7 +87,7 @@ export function CookieBanner() {
         <aside
           role="region"
           aria-label="Cookie Consent"
-          className="fixed bottom-4 right-4 z-50 w-[calc(100%-2rem)] max-w-sm sm:max-w-md rounded-2xl border border-[var(--color-blush)]/30 bg-[var(--color-burgundy)] p-5 sm:p-6 text-[var(--color-cream)] shadow-2xl transition-all"
+          className="fixed bottom-4 right-4 z-30 w-[calc(100%-2rem)] max-w-sm sm:max-w-md rounded-2xl border border-[var(--color-blush)]/30 bg-[var(--color-burgundy)] p-5 sm:p-6 text-[var(--color-cream)] shadow-2xl transition-all"
         >
           <div className="flex flex-col gap-4">
             <div className="flex items-start gap-3">

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { cache } from "react";
 import { createClient, createPublicClient, isSupabaseConfigured } from "@/lib/supabase/server";
 import { siteConfig } from "@/config/site";
@@ -17,6 +18,57 @@ export function clearCmsCache(prefix?: string) {
       }
     }
   }
+}
+
+export interface PageSeoRecord {
+  slug: string;
+  title: string;
+  meta_title?: string | null;
+  meta_description?: string | null;
+  canonical_url?: string | null;
+  og_image_url?: string | null;
+  status?: string | null;
+}
+
+export async function buildPageMetadata(slug: string, fallback: Metadata): Promise<Metadata> {
+  const seo = await getPageSeo(slug);
+  if (!seo) return fallback;
+
+  const titleStr = seo.meta_title?.trim();
+  const title = titleStr
+    ? titleStr.includes("|")
+      ? { absolute: titleStr }
+      : titleStr
+    : fallback.title;
+  const description = seo.meta_description?.trim() || fallback.description || undefined;
+  const canonical = seo.canonical_url?.trim();
+  const ogImage = seo.og_image_url?.trim();
+  const fallbackTitleText =
+    typeof fallback.title === "string"
+      ? fallback.title
+      : fallback.title && "absolute" in fallback.title
+        ? fallback.title.absolute
+        : siteConfig.businessName;
+
+  return {
+    ...fallback,
+    title,
+    description,
+    alternates: canonical ? { ...fallback.alternates, canonical } : fallback.alternates,
+    openGraph: {
+      ...fallback.openGraph,
+      title: titleStr || fallback.openGraph?.title,
+      description,
+      url: canonical || fallback.openGraph?.url,
+      ...(ogImage ? { images: [{ url: optimizeCloudinaryUrl(ogImage) }] } : {}),
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: titleStr || fallbackTitleText,
+      description,
+      ...(ogImage ? { images: [optimizeCloudinaryUrl(ogImage)] } : {}),
+    },
+  };
 }
 
 export interface ClassItem {
@@ -142,7 +194,7 @@ export const getSiteSettings = cache(async function getSiteSettings() {
  */
 export const getClasses = cache(async function getClasses(onlyPublished = true): Promise<ClassItem[]> {
   const cacheKey = `classes_${onlyPublished}`;
-  const cached = memoryCache.get(cacheKey);
+  const cached = onlyPublished ? memoryCache.get(cacheKey) : undefined;
   if (cached && Date.now() - cached.timestamp < CACHE_TTL_MS) {
     return cached.data as ClassItem[];
   }
@@ -190,7 +242,7 @@ export const getClasses = cache(async function getClasses(onlyPublished = true):
  */
 export const getServices = cache(async function getServices(onlyPublished = true): Promise<ServiceItem[]> {
   const cacheKey = `services_${onlyPublished}`;
-  const cached = memoryCache.get(cacheKey);
+  const cached = onlyPublished ? memoryCache.get(cacheKey) : undefined;
   if (cached && Date.now() - cached.timestamp < CACHE_TTL_MS) {
     return cached.data as ServiceItem[];
   }
@@ -238,7 +290,7 @@ export const getServices = cache(async function getServices(onlyPublished = true
  */
 export const getTestimonials = cache(async function getTestimonials(placement = "all", onlyPublished = true): Promise<TestimonialItem[]> {
   const cacheKey = `testimonials_${placement}_${onlyPublished}`;
-  const cached = memoryCache.get(cacheKey);
+  const cached = onlyPublished ? memoryCache.get(cacheKey) : undefined;
   if (cached && Date.now() - cached.timestamp < CACHE_TTL_MS) {
     return cached.data as TestimonialItem[];
   }
@@ -328,11 +380,11 @@ export const getPageSections = cache(async function getPageSections(pageSlug: st
 /**
  * Fetch Page SEO / Metadata
  */
-export const getPageSeo = cache(async function getPageSeo(slug: string) {
+export const getPageSeo = cache(async function getPageSeo(slug: string): Promise<PageSeoRecord | null> {
   const cacheKey = `page_seo_${slug}`;
   const cached = memoryCache.get(cacheKey);
   if (cached && Date.now() - cached.timestamp < CACHE_TTL_MS) {
-    return cached.data;
+    return cached.data as PageSeoRecord;
   }
 
   if (!isSupabaseConfigured()) {
@@ -347,15 +399,16 @@ export const getPageSeo = cache(async function getPageSeo(slug: string) {
       .eq("slug", slug)
       .single();
     if (!error && data) {
-      memoryCache.set(cacheKey, { data, timestamp: Date.now() });
-      return data;
+      const record = data as PageSeoRecord;
+      memoryCache.set(cacheKey, { data: record, timestamp: Date.now() });
+      return record;
     }
   } catch {
     // Graceful fallback
   }
 
   if (cached) {
-    return cached.data;
+    return cached.data as PageSeoRecord;
   }
 
   return null;
@@ -441,7 +494,11 @@ export async function getDashboardStats() {
     const supabase = await createClient();
 
     const [servicesRes, classesRes, testimonialsRes, appointmentsRes] = await Promise.all([
-      supabase.from("services").select("id", { count: "exact", head: true }).eq("status", "published"),
+      supabase
+        .from("services")
+        .select("id", { count: "exact", head: true })
+        .eq("status", "published")
+        .eq("service_type", "in_person"),
       supabase.from("classes").select("id", { count: "exact", head: true }).eq("status", "published"),
       supabase.from("testimonials").select("id", { count: "exact", head: true }).eq("status", "published"),
       supabase.from("appointments").select("id", { count: "exact", head: true }).eq("status", "new"),

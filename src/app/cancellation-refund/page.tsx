@@ -5,6 +5,9 @@ export const metadata: Metadata = {
   title: "Cancellation and Refund Policy",
   description:
     "Official cancellation, rescheduling, refund, and package policies for online fitness coaching and in-person personal training in Doha under Qatar Consumer Protection Law No. 8 of 2008.",
+  alternates: {
+    canonical: "/cancellation-refund",
+  },
 };
 
 export default function CancellationRefundPage() {

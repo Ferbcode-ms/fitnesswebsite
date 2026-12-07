@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { ContactSection } from "@/components/sections/contact/ContactSection";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { getSiteSettings } from "@/lib/cms/queries";
+import { getSiteSettings, buildPageMetadata } from "@/lib/cms/queries";
 
 export const revalidate = 3600;
 
-export const metadata: Metadata = {
+const defaultMetadata: Metadata = {
   title: "Contact & In-Home Inquiries | Judy Yamout",
   description:
     "Get in touch with Coach Judy Yamout. Inquire about private one-to-one in-home personal training and IFBB posing across Doha, Qatar.",
@@ -19,6 +19,10 @@ export const metadata: Metadata = {
     url: "/contact",
   },
 };
+
+export function generateMetadata() {
+  return buildPageMetadata("contact", defaultMetadata);
+}
 
 export default async function ContactPage() {
   const settings = await getSiteSettings();

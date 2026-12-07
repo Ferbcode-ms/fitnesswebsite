@@ -6,6 +6,9 @@ export const metadata: Metadata = {
   title: "Terms and Conditions",
   description:
     "Official terms and conditions governing online fitness coaching, in-person personal training in Doha, Qatar, consultations, and website use under Qatar law.",
+  alternates: {
+    canonical: "/terms",
+  },
 };
 
 export default function TermsPage() {

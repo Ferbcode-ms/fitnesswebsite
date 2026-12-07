@@ -256,7 +256,7 @@ export function ComparisonSection({ title, enabled = true }: ComparisonSectionPr
           alt=""
           width={190}
           height={190}
-          className="h-auto w-full drop-shadow-sm"
+          className="aspect-square h-auto w-full drop-shadow-sm"
         />
       </div>
 
@@ -294,7 +294,7 @@ export function ComparisonSection({ title, enabled = true }: ComparisonSectionPr
                 alt=""
                 width={140}
                 height={140}
-                className="h-auto w-full"
+                className="aspect-square h-auto w-full"
               />
             </div>
 
@@ -360,7 +360,7 @@ export function ComparisonSection({ title, enabled = true }: ComparisonSectionPr
                 alt=""
                 width={140}
                 height={140}
-                className="h-auto w-full"
+                className="aspect-square h-auto w-full"
               />
             </div>
           </div>
@@ -379,7 +379,7 @@ export function ComparisonSection({ title, enabled = true }: ComparisonSectionPr
               alt=""
               width={120}
               height={120}
-              className="h-auto w-full"
+              className="aspect-square h-auto w-full"
             />
           </div>
 

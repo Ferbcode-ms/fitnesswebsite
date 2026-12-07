@@ -1,35 +1,34 @@
 import { NextResponse } from "next/server";
-import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
+import { isSupabaseConfigured, requireAdmin } from "@/lib/supabase/server";
 import { generateUploadSignature, isCloudinaryConfigured } from "@/lib/cloudinary";
 
 export async function POST(request: Request) {
   try {
     if (!isCloudinaryConfigured()) {
       return NextResponse.json(
-        { error: "Cloudinary credentials (CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET) are not configured in environment variables." },
+        { error: "Cloudinary credentials are not configured in environment variables." },
         { status: 503 }
       );
     }
 
     if (isSupabaseConfigured()) {
-      const supabase = await createClient();
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-
-      if (!user) {
+      const admin = await requireAdmin();
+      if (!admin) {
         return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
       }
     }
 
     const body = await request.json();
-    const timestamp = Math.round(new Date().getTime() / 1000);
-    const folder = body.folder || "fitness-cms";
+    const rawFolder = typeof body.folder === "string" ? body.folder.trim() : "fitness-cms";
+    const folder = /^[a-zA-Z0-9_-]{1,50}$/.test(rawFolder) ? rawFolder : "fitness-cms";
+    const timestamp = Math.round(Date.now() / 1000);
 
     const paramsToSign = {
       timestamp,
       folder,
-      ...(body.public_id ? { public_id: body.public_id } : {}),
+      ...(typeof body.public_id === "string" && /^[a-zA-Z0-9/_-]{1,120}$/.test(body.public_id)
+        ? { public_id: body.public_id }
+        : {}),
     };
 
     const signatureData = generateUploadSignature(paramsToSign);

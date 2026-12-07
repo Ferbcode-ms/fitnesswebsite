@@ -163,7 +163,7 @@ function TestimonialCard({
           <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full border border-[var(--color-burgundy)]/20 bg-[var(--color-burgundy)]/10">
             <Image
               src={card.avatarSrc}
-              alt=""
+              alt={`${card.author} — ${card.clientType}`}
               fill
               sizes="40px"
               className="object-cover object-center"

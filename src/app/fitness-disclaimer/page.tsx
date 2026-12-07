@@ -7,6 +7,9 @@ export const metadata: Metadata = {
   title: "Fitness & Medical Disclaimer",
   description:
     "Crucial legal notice regarding non-medical nature of fitness coaching, physician clearance requirements, inherent exercise risks, and emergency procedures in Qatar.",
+  alternates: {
+    canonical: "/fitness-disclaimer",
+  },
 };
 
 export default function FitnessDisclaimerPage() {

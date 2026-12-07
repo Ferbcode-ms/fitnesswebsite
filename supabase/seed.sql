@@ -1,6 +1,6 @@
 -- ==============================================================================
--- PHASE 7: SEED DATA FOR CMS TABLES
--- Seeds existing verified website content into Supabase
+-- DOHA IN-HOME COACHING: CLEAN SEED DATA FOR CMS TABLES
+-- Aligned with Judy Yamout's customized pages (/personal-training, /pricing, /testimonials)
 -- ==============================================================================
 
 -- 1. Site Settings
@@ -12,129 +12,127 @@ INSERT INTO public.site_settings (
   contact_email,
   phone_number,
   location,
+  instagram_url,
   online_coaching_available,
   online_coaching_summary,
   in_person_training_available,
   in_person_summary
 ) VALUES (
-  '[Brand / Coaching Studio Name]',
-  '[Coach Name]',
-  '[Women''s Fitness Coaching Tagline Placeholder]',
-  'Personalised women''s fitness coaching offering both online fitness coaching and in-person personal training to build strength, fitness, and confidence.',
-  '[email@placeholder.com]',
-  '[Phone Number Placeholder]',
-  '[Studio Location / City Placeholder]',
+  'judyyamout',
+  'Judy Yamout',
+  'Private One-to-One Personal Training in the Comfort of Your Home',
+  'Exclusive one-to-one home personal fitness training in Doha, Qatar by Judy Yamout (IFBB Elite Pro Athlete). Delivering customized strength coaching, body recomposition, and competition posing directly to your doorstep.',
+  'coach@fitness.com',
+  '+974 0000 0000',
+  'Doha, Qatar (In-Home Service Across Doha)',
+  'https://www.instagram.com/coach_jy_/',
+  false,
+  '',
   true,
-  '[Online Fitness Coaching Availability Placeholder]',
-  true,
-  '[In-Person Personal Training Availability Placeholder]'
+  'Accepting private in-home personal training clients across Doha, Qatar.'
 ) ON CONFLICT DO NOTHING;
 
 -- 2. Pages
 INSERT INTO public.pages (slug, title, meta_title, meta_description, canonical_url, status)
 VALUES
-  ('home', 'Homepage', 'Women''s Fitness Coaching | Online & In-Person Personal Training', 'Personalised women''s fitness coaching offering evidence-based online coaching and in-person personal training.', '/', 'published'),
-  ('about', 'About Us', 'About Our Coach & Philosophy | Women''s Fitness Coaching', 'Meet our head coach and founder. Learn our evidence-based female strength philosophy, qualifications, and methodology.', '/about', 'published'),
-  ('classes', 'Programmes & Classes', 'Fitness Programmes & Memberships | Women''s Coaching', 'Explore our women''s strength coaching programmes: Foundations, Strength & Sculpt, and Hybrid Athlete.', '/classes', 'published'),
-  ('services', 'Coaching Services', 'Coaching Services & Comparison | Women''s Fitness', 'Comprehensive female fitness services: 1-on-1 in-person personal training, online coaching, and nutrition design.', '/services', 'published'),
-  ('single-service', '1:1 Private Mentorship', '1:1 Private Coaching Experience | Women''s Fitness', 'Apply for the comprehensive 1:1 private coaching experience with custom workout programming and direct coach access.', '/single-service', 'published'),
-  ('contact', 'Contact', 'Contact & Studio Inquiries | Women''s Fitness Coaching', 'Get in touch with our coaching team. Inquire about 1-on-1 personal training or studio availability.', '/contact', 'published'),
-  ('appointments', 'Appointments', 'Schedule A Consultation or Session | Women''s Fitness', 'Request your complimentary 15-minute discovery consultation or reserve an in-person movement screen.', '/appointments', 'published'),
-  ('link-in-bio', 'Link in Bio', 'Quick Links & Featured Programs | Women''s Fitness Coaching', 'Direct links to book a discovery call, explore signature programmes, and access coaching resources.', '/link-in-bio', 'published')
+  ('home', 'Homepage', 'judyyamout | Private One-to-One Personal Training in the Comfort of Your Home', 'Exclusive one-to-one home personal fitness training in Doha, Qatar by Judy Yamout (IFBB Elite Pro Athlete).', '/', 'published'),
+  ('personal-training', 'One-to-One Home Personal Training', 'One-to-One Home Personal Training | Judy Yamout', 'Private, bespoke one-to-one personal fitness coaching in the comfort of your home in Doha, Qatar.', '/personal-training', 'published'),
+  ('pricing', 'Packages & Pricing', 'Packages & Pricing | Judy Yamout In-Home Training', 'Transparent packages for private 1-on-1 personal training at your home in Doha, Qatar.', '/pricing', 'published'),
+  ('about', 'About Coach Judy Yamout', 'About Judy Yamout | Doha In-Home Personal Trainer', 'Meet Judy Yamout, IFBB Elite Pro Athlete and private female strength coach offering 1-on-1 in-home personal training across Doha.', '/about', 'published'),
+  ('testimonials', 'Client Testimonials', 'Client Testimonials | Judy Yamout In-Home Personal Training', 'Real client reviews and success stories from women training 1-on-1 at home in Doha with Coach Judy Yamout.', '/testimonials', 'published'),
+  ('contact', 'Contact & In-Home Inquiries', 'Contact & In-Home Inquiries | Judy Yamout', 'Get in touch with Coach Judy Yamout regarding private 1-on-1 in-home personal training in Doha, Qatar.', '/contact', 'published'),
+  ('appointments', 'Book Consultation', 'Book In-Home Consultation | Judy Yamout', 'Request your private 1-on-1 in-home personal training consultation across Doha, Qatar.', '/appointments', 'published')
 ON CONFLICT (slug) DO NOTHING;
 
--- 3. Classes / Signature Programmes
+-- 3. Home Program Folder Cards (public.classes)
 INSERT INTO public.classes (title, subtitle, badge, description, specs, image_url, cta_text, cta_link, order_index, status)
 VALUES
   (
-    'FOUNDATIONS',
-    '8-WEEK BEGINNER INTENSIVE',
-    'PHASE 01',
-    'Master compound lifts, establish bulletproof movement biomechanics, and banish gym anxiety in a structured, supportive atmosphere.',
-    '["3 Sessions / Week", "Technique & Biomechanics", "Gym Anxiety Reset", "Video Form Feedback"]'::jsonb,
+    '60-MIN SINGLE SESSION',
+    'SINGLE PRIVATE SESSION • DOHA IN-HOME',
+    '60 MIN',
+    '60-minute private 1-on-1 training delivered in the comfort of your home in Doha with all resistance equipment provided.',
+    '["60 Minutes • 1 Private In-Home Session", "Full Movement & Posture Assessment", "All Resistance Equipment Brought to You", "Hands-On Biomechanics & Form Coaching"]'::jsonb,
     '/images/card-foundations.jpg',
-    'APPLY FOR PROGRAMME',
-    '/appointments',
+    'BOOK 60-MIN SESSION',
+    '/appointments?package=single-session',
     1,
     'published'
   ),
   (
-    'STRENGTH & SCULPT',
-    'HYPERTROPHY & BODY RECOMPOSITION',
-    'MOST POPULAR',
-    'Progressive overload engineered for female physiology. Build metabolic muscle, bone density, and athletic definition.',
-    '["4 Sessions / Week", "Hypertrophy & Overload", "Body Recomposition", "Macro Architecture"]'::jsonb,
+    '8 SESSIONS PACKAGE',
+    '2 SESSIONS / WEEK • MOST POPULAR',
+    '4 WEEKS',
+    'Eight private 60-minute in-home sessions over 4 weeks designed to build strength and noticeable body recomposition.',
+    '["8 Private 60-Min In-Home Sessions (4 Weeks)", "Custom Strength & Recomposition Split", "Equipment Brought to Your Doorstep", "Ongoing Progress & Form Guidance"]'::jsonb,
     '/images/card-strength.jpg',
-    'APPLY FOR PROGRAMME',
-    '/appointments',
+    'SELECT 8 SESSIONS',
+    '/appointments?package=8-sessions',
     2,
     'published'
   ),
   (
-    'HYBRID ATHLETE',
-    'ENDURANCE & CONDITIONING FUSION',
-    'ADVANCED',
-    'For women who want strength, stamina, and cardiovascular resilience without sacrificing muscle mass or joint health.',
-    '["4–5 Sessions / Week", "Conditioning & Strength", "Lactate Threshold Work", "Heart Rate Tracking"]'::jsonb,
+    '6-WEEK (12 SESSIONS) PROGRAM',
+    '2–3 SESSIONS / WEEK • FULL TRANSFORMATION',
+    '6 WEEKS',
+    'Twelve private 60-minute in-home sessions across 6 weeks with progressive overload and optional IFBB Elite Pro posing.',
+    '["12 Private 60-Min In-Home Sessions (6 Weeks)", "Progressive Overload & Body Sculpting", "Weekly Body Composition & Progress Tracking", "Includes IFBB Elite Pro Posing (Optional)"]'::jsonb,
     '/images/card-hybrid.jpg',
-    'APPLY FOR PROGRAMME',
-    '/appointments',
+    'SELECT 6-WEEK PROGRAM',
+    '/appointments?package=12-sessions',
     3,
     'published'
   )
 ON CONFLICT DO NOTHING;
 
--- 4. Services
-INSERT INTO public.services (title, service_type, badge, summary, features, pricing_tier, image_url, cta_text, cta_link, order_index, status)
+-- 4. Pricing Packages (public.services)
+INSERT INTO public.services (title, service_type, badge, summary, features, pricing_tier, cta_text, cta_link, order_index, status)
 VALUES
   (
-    '1-on-1 In-Person Personal Training',
+    'Single Session',
     'in_person',
-    'IN-STUDIO',
-    'Private 60-minute in-studio coaching sessions with hands-on form correction, real-time autoregulation, and specialized equipment.',
-    '["Private suite access", "Hands-on barbell & kettlebell form cueing", "Mobility & biomechanical movement screen", "Post-session recovery protocol"]'::jsonb,
-    'Studio Tier',
-    '/images/service-collage-1.jpg',
-    'BOOK STUDIO CONSULTATION',
-    '/appointments',
+    '60 Minutes per Session',
+    'Ideal for an initial assessment, movement screen, or flexible occasional training in your private home.',
+    '["Coach travels directly to your home in Doha", "Full movement & posture assessment", "All resistance equipment provided", "Hands-on technique & biomechanics coaching", "Post-session workout & mobility recommendations"]'::jsonb,
+    '[QAR ___ / Session]',
+    'Book Single Session',
+    '/appointments?package=single-session',
     1,
     'published'
   ),
   (
-    'Remote 1:1 Online Coaching',
-    'online',
-    'REMOTE',
-    'Full-service custom workout programming delivered through our dedicated coaching app with weekly video form reviews and 24/7 direct coach chat.',
-    '["Customised app programming with progressive overload", "Weekly asynchronous video form analysis", "Nutrition design & flexible macro coaching", "Direct coach messaging & weekly adjustments"]'::jsonb,
-    'Online Tier',
-    '/images/service-collage-2.jpg',
-    'APPLY FOR ONLINE COACHING',
-    '/appointments',
+    '8 Sessions Package',
+    'in_person',
+    '60 Minutes per Session',
+    'Designed to establish consistent strength foundations, correct movement imbalances, and initiate noticeable body recomposition.',
+    '["8 in-home 1-on-1 training sessions in Doha", "Comprehensive goal roadmap & body measurements", "Custom workout splits adapted to your schedule", "Equipment brought to your doorstep every session", "Priority recurring weekly time slot reservation"]'::jsonb,
+    '[QAR ___]',
+    'Select 8 Sessions Package',
+    '/appointments?package=8-sessions',
     2,
     'published'
   ),
   (
-    'Hybrid Coaching Mentorship',
-    'hybrid',
-    'HYBRID',
-    'The ultimate blend: fortnightly in-person technique check-ins combined with complete weekly remote programming and nutritional oversight.',
-    '["2x monthly private studio technique clinics", "Full remote programming on our coaching app", "Custom nutrient timing & hormonal periodization", "Priority schedule booking & event prep"]'::jsonb,
-    'Hybrid Tier',
-    '/images/service-collage-3.jpg',
-    'EXPLORE HYBRID MENTORSHIP',
-    '/appointments',
+    '12 Sessions Package',
+    'in_person',
+    '60 Minutes per Session',
+    'Our premier body recomposition and competition posing package. Dedicated to serious physical sculpting, strength peaking, and postural excellence.',
+    '["12 in-home 1-on-1 training sessions in Doha", "Full progressive overload periodization plan", "Includes IFBB Elite Pro competition posing (if requested)", "Weekly body composition & measurement tracking", "All specialized training equipment provided", "Guaranteed premium morning or evening time slot", "Flexible rescheduling policy (24 hours notice)"]'::jsonb,
+    '[QAR ___]',
+    'Select 12 Sessions Package',
+    '/appointments?package=12-sessions',
     3,
     'published'
   )
 ON CONFLICT DO NOTHING;
 
--- 5. Testimonials
+-- 5. Testimonials (Doha In-Home Clients)
 INSERT INTO public.testimonials (quote, client_name, client_role, rating, avatar_url, page_placement, order_index, status)
 VALUES
   (
-    'I spent years spinning my wheels on cardio machines. Within 12 weeks of structured strength coaching, I hit a bodyweight squat and completely rebuilt my energy.',
-    'Sarah J.',
-    'Online Coaching Client',
+    'Having Judy come to my home has completely transformed my consistency. I never have to battle West Bay traffic or feel self-conscious in a gym. She brings all the weights, corrects every single rep, and has helped me build real core strength and muscle tone.',
+    'Nour A.',
+    'Private In-Home Client — West Bay',
     5,
     '/images/avatar-1.jpg',
     'all',
@@ -142,39 +140,39 @@ VALUES
     'published'
   ),
   (
-    'The form feedback and biomechanical adjustments were game-changing. I train 4 days a week now completely pain-free and stronger than ever.',
-    'Rachel K.',
-    'In-Person Training Client',
+    'As a busy working mother, training at home was the only realistic option for me. Judy''s 1-on-1 sessions are intense, motivating, and incredibly professional. She tailored every movement to my postpartum recovery, and I feel stronger than ever.',
+    'Reem K.',
+    'In-Home Strength — The Pearl',
     5,
-    '/images/avatar-2.jpg',
+    '/images/avatar-3.jpg',
     'all',
     2,
     'published'
   ),
   (
-    'Having a female coach who truly understands hormonal cycles and progressive overload made all the difference in my body composition results.',
-    'Emma D.',
-    'Hybrid Athlete Client',
+    'Judy coached me on both my stage posing and my final competition conditioning. Her eye for symmetry, posture, and detail as an IFBB Elite Pro Athlete gave me total confidence on stage.',
+    'Hessa M.',
+    'IFBB Posing & Prep — Lusail',
     5,
-    '/images/avatar-3.jpg',
+    '/images/avatar-4.jpg',
     'all',
     3,
     'published'
   ),
   (
-    'AFTER 6 MONTHS OF COACHING, I SQUATTED MY BODYWEIGHT FOR THE FIRST TIME AND HAVE ZERO BACK PAIN.',
-    'Anna M.',
-    'Online 1-on-1 Coaching Client',
+    'Training in the privacy of my living room changed everything. No awkward crowded weight rooms, zero commute, and every workout is 100% focused on my goals and pace.',
+    'Lina S.',
+    'Private Body Sculpting — Al Waab',
     5,
-    '/images/avatar-1.jpg',
+    '/images/team-2.jpg',
     'about',
     4,
     'published'
   ),
   (
-    'I FINALLY STOPPED OBSESSING OVER CALORIES AND STARTED CELEBRATING WHAT MY BODY CAN DO IN THE GYM.',
-    'Danielle K.',
-    'In-Person Personal Training',
+    'Her attention to posture and technique is unmatched. My chronic lower back stiffness disappeared within 4 weeks of working on hip hinge and core stability with Judy at home.',
+    'Maya T.',
+    'Functional Mobility — Doha',
     5,
     '/images/avatar-2.jpg',
     'about',
@@ -183,26 +181,13 @@ VALUES
   )
 ON CONFLICT DO NOTHING;
 
--- 6. Bio Links
-INSERT INTO public.bio_links (title, subtitle, href, image_url, is_primary, category, order_index, is_enabled)
-VALUES
-  ('Book A Free Discovery Call', 'Schedule a 15-minute consultation with our coaching team', '/appointments', NULL, true, 'quick_link', 1, true),
-  ('Explore Coaching Services', 'Online coaching and private in-person personal training', '/services', NULL, false, 'quick_link', 2, true),
-  ('1:1 Private Mentorship Deep-Dive', 'Comprehensive 1-on-1 coaching experience', '/single-service', NULL, false, 'quick_link', 3, true),
-  ('Browse Training Programmes', 'Foundations, Strength & Sculpt, and Hybrid Athlete', '/classes', NULL, false, 'quick_link', 4, true),
-  ('Meet The Coaches & Philosophy', 'Our evidence-based female strength philosophy', '/about', NULL, false, 'quick_link', 5, true),
-  ('Get In Touch With Us', 'Send us an inquiry or question directly', '/contact', NULL, false, 'quick_link', 6, true),
-  ('OUR SIGNATURE PROGRAMMES', 'Explore our Foundations, Strength & Sculpt, and Hybrid coaching splits.', '/classes', '/images/card-strength.jpg', false, 'featured_story', 7, true),
-  ('REAL CLIENT RESULTS & CASE STUDIES', 'See how 500+ women built strength and banished gym intimidation.', '/about', '/images/service-collage-1.jpg', false, 'featured_story', 8, true),
-  ('IN-PERSON STUDIO & MOVEMENT SCREEN', 'Tour our private training suite and reserve your biomechanical screen.', '/appointments', '/images/callout-equipment.jpg', false, 'featured_story', 9, true)
-ON CONFLICT DO NOTHING;
-
--- 7. Navigation Items
+-- 6. Navigation Items
 INSERT INTO public.navigation_items (label, href, location, order_index, is_enabled)
 VALUES
   ('Home', '/', 'both', 1, true),
-  ('About', '/about', 'both', 2, true),
-  ('Classes', '/classes', 'both', 3, true),
-  ('Services', '/services', 'both', 4, true),
-  ('Contact', '/contact', 'both', 5, true)
+  ('Personal Training', '/personal-training', 'both', 2, true),
+  ('Packages & Pricing', '/pricing', 'both', 3, true),
+  ('About', '/about', 'both', 4, true),
+  ('Testimonials', '/testimonials', 'both', 5, true),
+  ('Contact', '/contact', 'both', 6, true)
 ON CONFLICT DO NOTHING;

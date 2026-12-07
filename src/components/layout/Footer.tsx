@@ -42,7 +42,7 @@ export function Footer({ settings }: FooterProps = {}) {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10 lg:gap-12 pb-14 border-b border-[var(--color-blush)]/20">
           {/* Column 1: Brand & Identity */}
           <div className="flex flex-col gap-3">
-            <EditorialHeading as="h4" size="h4" className="text-[var(--color-blush)]">
+            <EditorialHeading as="h2" size="h4" className="text-[var(--color-blush)]">
               <span suppressHydrationWarning>{businessName}</span>
             </EditorialHeading>
 
@@ -64,7 +64,7 @@ export function Footer({ settings }: FooterProps = {}) {
                   Instagram
                 </a>
               ) : (
-                <span className="opacity-60 cursor-default" title="Instagram profile coming soon">
+                <span className="opacity-85 cursor-default" title="Instagram profile coming soon">
                   Instagram (TBA)
                 </span>
               )}
@@ -79,7 +79,7 @@ export function Footer({ settings }: FooterProps = {}) {
                   Facebook
                 </a>
               ) : (
-                <span className="opacity-60 cursor-default" title="Facebook page coming soon">
+                <span className="opacity-85 cursor-default" title="Facebook page coming soon">
                   Facebook (TBA)
                 </span>
               )}
@@ -88,7 +88,7 @@ export function Footer({ settings }: FooterProps = {}) {
 
           {/* Column 2: Explore Navigation */}
           <div className="flex flex-col gap-3">
-            <EditorialHeading as="h4" size="h4" className="text-[var(--color-blush)]">
+            <EditorialHeading as="h2" size="h4" className="text-[var(--color-blush)]">
               Explore
             </EditorialHeading>
             <ul className="flex flex-col gap-2 font-[family-name:var(--font-mono)] text-[14px] uppercase tracking-[var(--tracking-nav)] text-[var(--color-cream)]">
@@ -115,7 +115,7 @@ export function Footer({ settings }: FooterProps = {}) {
 
           {/* Column 3: Contact & Coach Details */}
           <div className="flex flex-col gap-3">
-            <EditorialHeading as="h4" size="h4" className="text-[var(--color-blush)]">
+            <EditorialHeading as="h2" size="h4" className="text-[var(--color-blush)]">
               Contact
             </EditorialHeading>
             <ul className="flex flex-col gap-2 text-[14px] leading-[1.6] text-[var(--color-cream)]">

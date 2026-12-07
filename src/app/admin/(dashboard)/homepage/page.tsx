@@ -8,23 +8,23 @@ import { Save, CheckCircle, AlertCircle, Eye } from "lucide-react";
 import Link from "next/link";
 
 export default function AdminHomepageEditor() {
-  const [heroHeading, setHeroHeading] = useState("WOMEN'S STRENGTH COACHING");
-  const [heroSubtitle, setHeroSubtitle] = useState("Personalised Training Engineered For Your Physiology.");
+  const [heroHeading, setHeroHeading] = useState("TURN UP the HEAT.");
+  const [heroSubtitle, setHeroSubtitle] = useState("Private One-to-One Personal Training in the Comfort of Your Home in Doha.");
   const [heroImage, setHeroImage] = useState("");
-  const [heroCtaText, setHeroCtaText] = useState("Start Today");
+  const [heroCtaText, setHeroCtaText] = useState("Book Consultation");
   const [heroCtaLink, setHeroCtaLink] = useState("/appointments");
 
   const [comparisonEnabled, setComparisonEnabled] = useState(true);
-  const [comparisonTitle, setComparisonTitle] = useState("WHY THIS COACHING METHOD WORKS");
+  const [comparisonTitle, setComparisonTitle] = useState("WHY IN-HOME COACHING WORKS");
 
   const [marqueeEnabled, setMarqueeEnabled] = useState(true);
-  const [marqueeText, setMarqueeText] = useState("BUILD STRENGTH / REGAIN ENERGY / ZERO BULLSHIT");
+  const [marqueeText, setMarqueeText] = useState("DOHA IN-HOME COACHING / 1-ON-1 PRIVATE TRAINING / IFBB ELITE PRO");
 
-  const [coachBioTitle, setCoachBioTitle] = useState("MEET YOUR COACH & PHILOSOPHY");
+  const [coachBioTitle, setCoachBioTitle] = useState("MEET JUDY YAMOUT");
   const [coachBioImage, setCoachBioImage] = useState("");
 
-  const [bottomCtaTitle, setBottomCtaTitle] = useState("READY TO BUILD REAL CONFIDENCE?");
-  const [bottomCtaText, setBottomCtaText] = useState("START TODAY");
+  const [bottomCtaTitle, setBottomCtaTitle] = useState("READY TO TRAIN AT HOME?");
+  const [bottomCtaText, setBottomCtaText] = useState("BOOK CONSULTATION");
 
   const [saving, setSaving] = useState(false);
   const [statusMsg, setStatusMsg] = useState<{ type: "success" | "error"; text: string } | null>(null);
@@ -119,7 +119,13 @@ export default function AdminHomepageEditor() {
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <Link
+            href="/admin/classes"
+            className="rounded-lg border border-[#E8DFD8] bg-white px-3.5 py-2 text-xs font-semibold text-[var(--color-burgundy)] hover:bg-gray-50 transition-colors"
+          >
+            Edit 3 Home Program Cards
+          </Link>
           <Link
             href="/"
             target="_blank"

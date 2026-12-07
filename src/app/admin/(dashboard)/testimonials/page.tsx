@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Image from "next/image";
 import { AdminCard } from "@/components/admin/AdminCard";
 import { StatusBadge } from "@/components/admin/StatusBadge";
@@ -27,14 +27,34 @@ export default function AdminTestimonialsManager() {
   const [editingItem, setEditingItem] = useState<TestimonialItem | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [statusMsg, setStatusMsg] = useState<{ type: "success" | "error"; text: string } | null>(null);
+
+  const loadTestimonials = async () => {
+    setLoading(true);
+    try {
+      const res = await fetch("/api/admin/testimonials");
+      if (res.ok) {
+        const data = await res.json();
+        setItems(data.testimonials || []);
+      }
+    } catch {
+      // ignore
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadTestimonials();
+  }, []);
 
   const openCreateModal = () => {
     setEditingItem({
       id: "",
       quote: "",
       client_name: "",
-      client_role: "Online Coaching Client",
+      client_role: "Private In-Home Client — Doha",
       rating: 5,
       avatar_url: "",
       page_placement: "all",
@@ -73,13 +93,9 @@ export default function AdminTestimonialsManager() {
     const res = await saveTestimonialAction(payload);
 
     if (res.success) {
-      setStatusMsg({ type: "success", text: "Testimonial saved successfully." });
-      if (editingItem.id) {
-        setItems(items.map((i) => (i.id === editingItem.id ? editingItem : i)));
-      } else {
-        setItems([...items, { ...editingItem, id: `test-${Date.now()}` }]);
-      }
+      setStatusMsg({ type: "success", text: "Testimonial saved and /testimonials updated." });
       setIsModalOpen(false);
+      await loadTestimonials();
     } else {
       setStatusMsg({ type: "error", text: res.message || "Failed to save testimonial." });
     }
@@ -139,6 +155,20 @@ export default function AdminTestimonialsManager() {
       )}
 
       {/* Testimonials List */}
+      {loading ? (
+        <AdminCard>
+          <p className="py-8 text-center text-xs text-gray-500">Loading testimonials from Supabase...</p>
+        </AdminCard>
+      ) : items.length === 0 ? (
+        <AdminCard
+          title="No Custom Database Testimonials Yet"
+          description="Your /testimonials page currently shows the 6 default Doha client stories."
+        >
+          <p className="text-xs text-gray-500">
+            Click Add Testimonial above to manage custom client reviews in Supabase.
+          </p>
+        </AdminCard>
+      ) : (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {items.map((item) => (
           <AdminCard key={item.id} className="flex flex-col justify-between">
@@ -199,6 +229,7 @@ export default function AdminTestimonialsManager() {
           </AdminCard>
         ))}
       </div>
+      )}
 
       {/* Modal */}
       {isModalOpen && editingItem && (
@@ -253,7 +284,7 @@ export default function AdminTestimonialsManager() {
                     value={editingItem.client_role}
                     onChange={(e) => setEditingItem({ ...editingItem, client_role: e.target.value })}
                     className="w-full rounded-lg border border-[#E8DFD8] p-2 text-xs focus:border-[var(--color-burgundy)] focus:outline-none"
-                    placeholder="e.g. Online Coaching Client"
+                    placeholder="e.g. Private In-Home Client — West Bay"
                   />
                 </div>
               </div>
@@ -290,10 +321,10 @@ export default function AdminTestimonialsManager() {
                     onChange={(e) => setEditingItem({ ...editingItem, page_placement: e.target.value as "all" | "home" | "about" | "classes" })}
                     className="w-full rounded-lg border border-[#E8DFD8] p-2 text-xs focus:border-[var(--color-burgundy)] focus:outline-none bg-white"
                   >
-                    <option value="all">All Pages</option>
+                    <option value="all">All Pages (Home &amp; Testimonials)</option>
                     <option value="home">Homepage Only</option>
                     <option value="about">About Page Only</option>
-                    <option value="classes">Classes Only</option>
+                    <option value="classes">Testimonials Page</option>
                   </select>
                 </div>
 

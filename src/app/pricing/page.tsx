@@ -4,13 +4,14 @@ import { EditorialHeading } from "@/components/ui/EditorialHeading";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { BottomSplitCtaSection } from "@/components/sections/home/BottomSplitCtaSection";
+import { ClassesFaqSection } from "@/components/sections/classes/ClassesFaqSection";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { getServices } from "@/lib/cms/queries";
+import { getServices, buildPageMetadata } from "@/lib/cms/queries";
 import { Check, MapPin, Sparkles, Info } from "lucide-react";
 
 export const revalidate = 3600;
 
-export const metadata: Metadata = {
+const defaultMetadata: Metadata = {
   title: "Packages & Pricing | One-to-One Home Personal Training",
   description:
     "Transparent packages for private 1-on-1 personal training at your home in Doha, Qatar. Single sessions, 8-session, and 12-session transformation packages.",
@@ -24,6 +25,10 @@ export const metadata: Metadata = {
     url: "/pricing",
   },
 };
+
+export function generateMetadata() {
+  return buildPageMetadata("pricing", defaultMetadata);
+}
 
 interface PricingPackage {
   id: string;
@@ -105,6 +110,27 @@ const DEFAULT_PACKAGES: PricingPackage[] = [
   },
 ];
 
+const PRICING_FAQS = [
+  {
+    id: "pricing-faq-1",
+    question: "HOW MUCH DOES IN-HOME PERSONAL TRAINING IN DOHA COST?",
+    answer:
+      "Package rates depend on your chosen format (Single 60-minute Session, 8 Sessions Package, or 12 Sessions Package), preferred weekly frequency, and residential area in Doha. Exact QAR pricing is confirmed transparently during your complimentary initial consultation with zero obligation.",
+  },
+  {
+    id: "pricing-faq-2",
+    question: "WHAT IS INCLUDED IN EVERY SESSION PACKAGE?",
+    answer:
+      "Every package includes private 1-on-1 60-minute coaching with Coach Judy Yamout, all portable training equipment brought directly to your home, movement and posture screening, and customized strength programming. Multi-session packages add recurring schedule priority and direct WhatsApp coaching support.",
+  },
+  {
+    id: "pricing-faq-3",
+    question: "HOW DO I CHOOSE BETWEEN SINGLE, 8-SESSION, AND 12-SESSION PACKAGES?",
+    answer:
+      "A Single Session works well for an initial movement assessment or flexible check-ins. The 8 Sessions Package suits training twice per week across one month, while the 12 Sessions Package supports 2–3 sessions weekly for deeper strength progression, body recomposition, or optional IFBB posing preparation.",
+  },
+];
+
 export default async function PricingPage() {
   const cmsServices = await getServices(true);
 
@@ -120,7 +146,7 @@ export default async function PricingPage() {
           id: s.id,
           name: s.title,
           sessionCount: s.badge || (idx === 0 ? "1 Session" : idx === 1 ? "8 Sessions" : "12 Sessions"),
-          duration: "60 Minutes per Session",
+          duration: s.badge || "60 Minutes per Session",
           price: s.pricing_tier || (idx === 0 ? "[QAR ___ / Session]" : "[QAR ___]"),
           subprice: "",
           description: s.summary,
@@ -130,7 +156,16 @@ export default async function PricingPage() {
               : DEFAULT_PACKAGES[idx % DEFAULT_PACKAGES.length].features,
           isPopular: idx === 1,
           ctaText: s.cta_text || "Select Package",
-          bookingParam: s.title.toLowerCase().replace(/\s+/g, "-"),
+          bookingParam:
+            s.cta_link && s.cta_link.includes("package=")
+              ? s.cta_link.split("package=")[1]
+              : s.title.toLowerCase().includes("single")
+              ? "single-session"
+              : s.title.toLowerCase().includes("8")
+              ? "8-sessions"
+              : s.title.toLowerCase().includes("12")
+              ? "12-sessions"
+              : s.title.toLowerCase().replace(/\s+/g, "-"),
         }))
       : DEFAULT_PACKAGES;
 
@@ -143,6 +178,13 @@ export default async function PricingPage() {
           { name: "Packages & Pricing", item: "/pricing" },
         ]}
       />
+      <JsonLd
+        type="service"
+        serviceName="In-Home Personal Training Packages — Doha"
+        serviceDescription="Single session, 8-session, and 12-session private in-home personal training packages in Doha, Qatar."
+        servicePath="/pricing"
+      />
+      <JsonLd type="faq" faqs={PRICING_FAQS} />
 
       {/* Band 1: Hero (Deep Burgundy) */}
       <section className="relative w-full bg-[var(--color-burgundy)] text-[var(--color-blush)] py-16 md:py-24 overflow-hidden">
@@ -279,7 +321,16 @@ export default async function PricingPage() {
         </Container>
       </section>
 
-      {/* Band 3: Consultation Callout (Dusty Blush) */}
+      {/* Band 3: Pricing AEO Questions & Answers */}
+      <ClassesFaqSection
+        badge="Pricing Questions"
+        heading="PACKAGES & Pricing ANSWERS."
+        subtext="Clear answers on what each in-home package includes, how rates work in Doha, and which plan matches your weekly schedule."
+        faqs={PRICING_FAQS}
+        className="bg-white border-t border-[var(--color-burgundy)]/15"
+      />
+
+      {/* Band 4: Consultation Callout (Dusty Blush) */}
       <BottomSplitCtaSection
         headline={<>NOT SURE WHICH <em>Package</em> FITS?</>}
         subtitle="Book an initial in-home assessment session. Coach Judy Yamout will evaluate your baseline mechanics, discuss your goals, and recommend the best training package for your lifestyle."

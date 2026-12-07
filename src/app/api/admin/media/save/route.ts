@@ -1,31 +1,38 @@
 import { NextResponse } from "next/server";
-import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
+import { isSupabaseConfigured, requireAdmin } from "@/lib/supabase/server";
 
 export async function POST(request: Request) {
   try {
     if (isSupabaseConfigured()) {
-      const supabase = await createClient();
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-
-      if (!user) {
+      const admin = await requireAdmin();
+      if (!admin) {
         return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
       }
 
       const body = await request.json();
-      const { public_id, secure_url, format, width, height, bytes, alt_text, folder } = body;
+      const publicId = typeof body.public_id === "string" ? body.public_id.trim() : "";
+      const secureUrl = typeof body.secure_url === "string" ? body.secure_url.trim() : "";
 
-      const { data, error } = await supabase.from("media_assets").insert({
-        public_id,
-        secure_url,
-        format,
-        width,
-        height,
-        bytes,
-        alt_text: alt_text || null,
-        folder: folder || "fitness-cms",
-      }).select().single();
+      if (!publicId || !secureUrl.startsWith("https://res.cloudinary.com/")) {
+        return NextResponse.json({ error: "Invalid Cloudinary media metadata." }, { status: 400 });
+      }
+
+      const { format, width, height, bytes, alt_text, folder } = body;
+
+      const { data, error } = await admin.db
+        .from("media_assets")
+        .insert({
+          public_id: publicId,
+          secure_url: secureUrl,
+          format: typeof format === "string" ? format : null,
+          width: typeof width === "number" ? width : null,
+          height: typeof height === "number" ? height : null,
+          bytes: typeof bytes === "number" ? bytes : null,
+          alt_text: typeof alt_text === "string" ? alt_text.slice(0, 250) : null,
+          folder: typeof folder === "string" ? folder : "fitness-cms",
+        })
+        .select()
+        .single();
 
       if (error) throw error;
       return NextResponse.json({ success: true, asset: data });

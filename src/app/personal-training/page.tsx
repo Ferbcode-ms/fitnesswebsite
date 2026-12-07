@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { ClassesFaqSection } from "@/components/sections/classes/ClassesFaqSection";
 import { BottomSplitCtaSection } from "@/components/sections/home/BottomSplitCtaSection";
+import { getPageSections, buildPageMetadata } from "@/lib/cms/queries";
 import type { FaqItem } from "@/components/ui/FaqAccordion";
 import {
   Check,
@@ -16,7 +17,7 @@ import {
 
 export const revalidate = 3600;
 
-export const metadata: Metadata = {
+const defaultMetadata: Metadata = {
   title: "One-to-One Home Personal Training",
   description:
     "Private, bespoke one-to-one personal fitness coaching in the comfort of your home in Doha, Qatar. Coach Judy Yamout travels directly to your doorstep with customized training.",
@@ -30,6 +31,10 @@ export const metadata: Metadata = {
     url: "/personal-training",
   },
 };
+
+export function generateMetadata() {
+  return buildPageMetadata("personal-training", defaultMetadata);
+}
 
 const BENEFITS: Array<{
   eyebrow: string;
@@ -169,9 +174,57 @@ const FAQS: FaqItem[] = [
     answer:
       "Absolutely. In-home training is ideal for beginners because it eliminates gym intimidation. Every movement is taught from foundational mechanics up, ensuring safe, confidence-building progress.",
   },
+  {
+    id: "faq-5",
+    question: "WHAT ARE THE BENEFITS OF 1-ON-1 IN-HOME TRAINING VS. A COMMERCIAL GYM?",
+    answer:
+      "Private in-home coaching eliminates Doha traffic commutes, shared equipment wait times, and crowded gym distractions while giving you total privacy and 100% of Coach Judy Yamout's hands-on attention on every repetition.",
+  },
+  {
+    id: "faq-6",
+    question: "HOW CAN I START IN-HOME PERSONAL TRAINING IN DOHA?",
+    answer:
+      "Begin by submitting a brief consultation request on our appointments page. Coach Judy contacts you directly to discuss your goals, schedule a complimentary 15-minute discovery chat, and arrange your first doorstep movement assessment.",
+  },
+  {
+    id: "faq-7",
+    question: "DO YOU OFFER ONLINE FITNESS COACHING OR ONLY IN-HOME SESSIONS?",
+    answer:
+      "Coach Judy Yamout focuses exclusively on private 1-on-1 in-home personal training across Doha, Qatar, ensuring real-time form correction, tactile cueing, and hands-on posture coaching in every workout.",
+  },
 ];
 
-export default function PersonalTrainingPage() {
+export default async function PersonalTrainingPage() {
+  const sections = await getPageSections("personal-training");
+  const mainSection = sections.find((s) => s.section_key === "main");
+  const cmsContent = (mainSection?.content || {}) as Record<string, unknown>;
+
+  const heroBadge =
+    (cmsContent.heroBadge as string) ||
+    "Doha, Qatar • 1-on-1 In-Home Personal Training";
+  const heroSubtitle =
+    (mainSection?.subtitle as string) ||
+    "Transform your strength, body composition, and confidence without ever stepping into a crowded gym. Coach Judy Yamout travels directly to your residence with customized equipment and undivided attention.";
+  const customBenefits = Array.isArray(cmsContent.benefits)
+    ? (cmsContent.benefits as Array<{ eyebrow: string; title: string; description: string }>).map(
+        (b, i) => ({
+          eyebrow: b.eyebrow || BENEFITS[i % BENEFITS.length].eyebrow,
+          title: b.title || BENEFITS[i % BENEFITS.length].title,
+          description: b.description || BENEFITS[i % BENEFITS.length].description,
+          theme: BENEFITS[i % BENEFITS.length].theme,
+        })
+      )
+    : BENEFITS;
+  const customSteps = Array.isArray(cmsContent.steps)
+    ? (cmsContent.steps as Array<{ number: string; title: string; description: string }>)
+    : STEPS;
+  const customGuarantees = Array.isArray(cmsContent.guarantees)
+    ? (cmsContent.guarantees as string[])
+    : GUARANTEES;
+  const customFaqs = Array.isArray(cmsContent.faqs)
+    ? (cmsContent.faqs as FaqItem[])
+    : FAQS;
+
   return (
     <>
       <JsonLd
@@ -185,14 +238,16 @@ export default function PersonalTrainingPage() {
         type="service"
         serviceName="One-to-One Home Personal Training"
         serviceDescription="Private in-home female fitness coaching delivered directly to your doorstep in Doha, Qatar."
+        servicePath="/personal-training"
       />
+      <JsonLd type="faq" faqs={customFaqs} />
 
       {/* Band 1: Hero Section (Deep Burgundy) */}
       <section className="relative w-full bg-[var(--color-burgundy)] text-[var(--color-blush)] py-12 md:py-16 overflow-hidden">
         <Container>
           <div className="max-w-6xl mx-auto text-center">
             <span className="inline-flex items-center gap-2 rounded-full bg-[var(--color-blush)]/15 px-4 py-1.5 font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-wider text-[var(--color-blush)]">
-              <MapPin className="h-3.5 w-3.5" /> Doha, Qatar &bull; 1-on-1 In-Home Personal Training
+              <MapPin className="h-3.5 w-3.5" /> {heroBadge}
             </span>
 
             <EditorialHeading
@@ -200,11 +255,15 @@ export default function PersonalTrainingPage() {
               size="custom"
               className="mt-5 text-[clamp(2.8rem,7.2vw,6.8rem)] leading-[0.98] tracking-[var(--tracking-display)] text-[var(--color-blush)]"
             >
-              ONE-TO-ONE <em>Personal</em> TRAINING AT YOUR HOME.
+              {(mainSection?.title as string) || (
+                <>
+                  ONE-TO-ONE <em>Personal</em> TRAINING AT YOUR HOME.
+                </>
+              )}
             </EditorialHeading>
 
             <p className="mt-6 text-[16px] md:text-[18px] leading-[1.6] text-[var(--color-cream)]/90 max-w-2xl mx-auto">
-              Transform your strength, body composition, and confidence without ever stepping into a crowded gym. Coach Judy Yamout travels directly to your residence with customized equipment and undivided attention.
+              {heroSubtitle}
             </p>
 
             <div className="mt-8 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-4">
@@ -245,7 +304,7 @@ export default function PersonalTrainingPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-6 max-w-[1100px] mx-auto">
-            {BENEFITS.map((item, idx) => {
+            {customBenefits.map((item, idx) => {
               const isDark = item.theme === "burgundy";
               return (
                 <Card
@@ -302,7 +361,7 @@ export default function PersonalTrainingPage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 md:gap-6 items-stretch">
             {/* Left 7 Cols: 4 Numbered Sand Cards */}
             <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-5">
-              {STEPS.map((step) => (
+              {customSteps.map((step) => (
                 <Card
                   key={step.number}
                   theme="sand"
@@ -347,7 +406,7 @@ export default function PersonalTrainingPage() {
                 </p>
 
                 <ul className="mt-6 space-y-4 text-[15px] text-[var(--color-cream)]/95">
-                  {GUARANTEES.map((item, idx) => (
+                  {customGuarantees.map((item, idx) => (
                     <li key={idx} className="flex items-start gap-3">
                       <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--color-blush)] text-[var(--color-burgundy)] mt-0.5">
                         <Check className="h-3.5 w-3.5" />
@@ -440,7 +499,7 @@ export default function PersonalTrainingPage() {
         badge="In-Home FAQs"
         heading="FREQUENTLY ASKED Questions."
         subtext="Everything you need to know about private one-to-one training in the comfort of your home across Doha."
-        faqs={FAQS}
+        faqs={customFaqs}
         className="bg-[var(--color-cream)] border-t-0"
       />
 

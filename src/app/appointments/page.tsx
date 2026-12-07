@@ -3,10 +3,11 @@ import { AppointmentsHeroSection } from "@/components/sections/appointments/Appo
 import { AppointmentsBookingSection } from "@/components/sections/appointments/AppointmentsBookingSection";
 import { BottomSplitCtaSection } from "@/components/sections/home/BottomSplitCtaSection";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { buildPageMetadata } from "@/lib/cms/queries";
 
 export const revalidate = 3600;
 
-export const metadata: Metadata = {
+const defaultMetadata: Metadata = {
   title: "Schedule A Consultation or Session",
   description:
     "Request your complimentary 15-minute discovery consultation or reserve an in-person movement screen and personal training assessment.",
@@ -20,6 +21,10 @@ export const metadata: Metadata = {
     url: "/appointments",
   },
 };
+
+export function generateMetadata() {
+  return buildPageMetadata("appointments", defaultMetadata);
+}
 
 export default function AppointmentsPage() {
   return (

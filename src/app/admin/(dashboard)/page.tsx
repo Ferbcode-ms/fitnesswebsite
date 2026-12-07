@@ -18,17 +18,17 @@ export default async function AdminOverviewPage() {
 
   const statCards = [
     {
-      label: "Published Services",
+      label: "Pricing Packages",
       value: stats.publishedServices,
-      description: "Active in-home packages & tiers",
+      description: "Active QAR in-home packages",
       icon: Sparkles,
-      href: "/admin/services",
+      href: "/admin/single-service",
       color: "bg-amber-500",
     },
     {
-      label: "Signature Classes",
+      label: "Home Program Cards",
       value: stats.publishedClasses,
-      description: "In-home coaching pillars",
+      description: "60-Min, 8 Sessions & 6 Weeks",
       icon: Dumbbell,
       href: "/admin/classes",
       color: "bg-emerald-600",
@@ -36,15 +36,15 @@ export default async function AdminOverviewPage() {
     {
       label: "Client Reviews",
       value: stats.publishedTestimonials,
-      description: "Verified testimonials",
+      description: "Doha client testimonials",
       icon: MessageSquareQuote,
       href: "/admin/testimonials",
       color: "bg-blue-600",
     },
     {
-      label: "New Appointments",
+      label: "New Bookings",
       value: stats.newAppointments,
-      description: "Pending client consultation requests",
+      description: "Pending in-home consultations",
       icon: CalendarCheck,
       href: "/admin/appointments",
       color: "bg-purple-600",
@@ -58,13 +58,13 @@ export default async function AdminOverviewPage() {
       <div className="rounded-2xl bg-[var(--color-burgundy)] p-6 sm:p-8 text-white shadow-md relative overflow-hidden">
         <div className="relative z-10 max-w-2xl space-y-2">
           <span className="font-mono text-xs uppercase tracking-widest text-[#E8DFD8]">
-            ADMINISTRATION PORTAL
+            JUDY YAMOUT • DOHA IN-HOME COACHING
           </span>
           <h1 className="font-[family-name:var(--font-heading)] text-3xl sm:text-4xl font-bold tracking-wider">
-            WELCOME TO YOUR FITNESS CMS
+            WELCOME TO YOUR COACHING CMS
           </h1>
           <p className="text-sm text-[#F6ECE6]/85 leading-relaxed">
-            Manage your coaching programmes, services, client consultations, website copy, and Cloudinary media assets from one unified dashboard.
+            Manage your homepage copy, 60-min / 4-week / 6-week folder cards, QAR packages, client stories, and in-home bookings across Doha.
           </p>
         </div>
       </div>
@@ -148,9 +148,9 @@ export default async function AdminOverviewPage() {
               </div>
               <div>
                 <span className="block text-xs font-bold text-[var(--color-burgundy)] uppercase tracking-wider">
-                  Training Programmes
+                  Home Program Cards
                 </span>
-                <span className="block text-[11px] text-gray-500">Foundations, Strength & Sculpt</span>
+                <span className="block text-[11px] text-gray-500">60-Min, 8 Sessions &amp; 6 Weeks</span>
               </div>
             </Link>
 

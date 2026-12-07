@@ -7,6 +7,9 @@ export const metadata: Metadata = {
   title: "Participant Liability Waiver & Assumption of Risk",
   description:
     "Official pre-injury liability release, express assumption of risk, and waiver under Qatar Civil Code Law No. 22 of 2004 for in-person training in Doha and online coaching.",
+  alternates: {
+    canonical: "/liability-waiver",
+  },
 };
 
 export default function LiabilityWaiverPage() {

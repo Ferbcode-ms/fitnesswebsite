@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { AdminCard } from "@/components/admin/AdminCard";
 import { ImageUploader } from "@/components/admin/ImageUploader";
 import { saveSeoAction } from "@/lib/cms/actions";
@@ -19,56 +19,63 @@ const DEFAULT_PAGES: SeoPageItem[] = [
   {
     slug: "home",
     title: "Homepage",
-    meta_title: "Women's Fitness Coaching | Online & In-Person Personal Training",
-    meta_description: "Personalised women's fitness coaching offering evidence-based online coaching and in-person personal training to build strength, fitness, and confidence.",
+    meta_title: "judyyamout | Private One-to-One Personal Training in the Comfort of Your Home",
+    meta_description:
+      "Exclusive 1-on-1 home personal fitness training in Doha, Qatar by Judy Yamout (IFBB Elite Pro Athlete).",
     canonical_url: "/",
     og_image_url: "",
   },
   {
+    slug: "personal-training",
+    title: "One-to-One Home Personal Training",
+    meta_title: "One-to-One Home Personal Training | Judy Yamout",
+    meta_description:
+      "Private, bespoke one-to-one personal fitness coaching in the comfort of your home in Doha, Qatar.",
+    canonical_url: "/personal-training",
+    og_image_url: "",
+  },
+  {
+    slug: "pricing",
+    title: "Packages & Pricing",
+    meta_title: "Packages & Pricing | Judy Yamout In-Home Training",
+    meta_description:
+      "Transparent packages for private 1-on-1 personal training at your home in Doha, Qatar. Single session, 8-session, and 12-session packages.",
+    canonical_url: "/pricing",
+    og_image_url: "",
+  },
+  {
     slug: "about",
-    title: "About Our Coach & Philosophy",
-    meta_title: "About Our Coach & Philosophy | Women's Fitness Coaching",
-    meta_description: "Meet our head coach and founder. Learn our evidence-based female strength philosophy, qualifications, and empowering training methodology.",
+    title: "About Coach Judy Yamout",
+    meta_title: "About Judy Yamout | Doha In-Home Personal Trainer",
+    meta_description:
+      "Meet Judy Yamout, IFBB Elite Pro Athlete and private female strength coach offering 1-on-1 in-home personal training across Doha.",
     canonical_url: "/about",
     og_image_url: "",
   },
   {
-    slug: "classes",
-    title: "Programmes & Classes",
-    meta_title: "Fitness Programmes & Memberships | Women's Coaching",
-    meta_description: "Explore our women's strength coaching programmes: Foundations, Strength & Sculpt, and Hybrid Athlete. View membership pricing tiers and FAQs.",
-    canonical_url: "/classes",
-    og_image_url: "",
-  },
-  {
-    slug: "services",
-    title: "Coaching Services & Comparison",
-    meta_title: "Coaching Services & Comparison | Women's Fitness",
-    meta_description: "Comprehensive female fitness services: 1-on-1 in-person personal training, online coaching, custom workout programming, and nutrition design.",
-    canonical_url: "/services",
-    og_image_url: "",
-  },
-  {
-    slug: "single-service",
-    title: "1:1 Private Mentorship Experience",
-    meta_title: "1:1 Private Coaching Experience | Women's Fitness",
-    meta_description: "Apply for the comprehensive 1:1 private coaching experience. Customized training split, weekly video form audits, nutritional architecture, and direct messaging.",
-    canonical_url: "/single-service",
+    slug: "testimonials",
+    title: "Client Testimonials",
+    meta_title: "Client Testimonials | Judy Yamout In-Home Personal Training",
+    meta_description:
+      "Real client reviews and success stories from women training 1-on-1 at home in Doha with Coach Judy Yamout.",
+    canonical_url: "/testimonials",
     og_image_url: "",
   },
   {
     slug: "contact",
-    title: "Contact & Studio Inquiries",
-    meta_title: "Contact & Studio Inquiries | Women's Fitness Coaching",
-    meta_description: "Get in touch with our coaching team. Inquire about 1-on-1 personal training, online coaching, or studio availability.",
+    title: "Contact & In-Home Inquiries",
+    meta_title: "Contact & In-Home Inquiries | Judy Yamout",
+    meta_description:
+      "Get in touch with Coach Judy Yamout regarding private one-to-one in-home personal training and IFBB posing in Doha, Qatar.",
     canonical_url: "/contact",
     og_image_url: "",
   },
   {
     slug: "appointments",
-    title: "Schedule Consultation or Session",
-    meta_title: "Schedule A Consultation or Session | Women's Fitness",
-    meta_description: "Request your complimentary 15-minute discovery consultation or reserve an in-person movement screen and personal training assessment.",
+    title: "Book Consultation",
+    meta_title: "Book In-Home Consultation | Judy Yamout",
+    meta_description:
+      "Request your private 1-on-1 in-home personal training consultation across Doha, Qatar.",
     canonical_url: "/appointments",
     og_image_url: "",
   },
@@ -79,6 +86,37 @@ export default function AdminSeoManager() {
   const [selectedSlug, setSelectedSlug] = useState<string>("home");
   const [saving, setSaving] = useState(false);
   const [statusMsg, setStatusMsg] = useState<{ type: "success" | "error"; text: string } | null>(null);
+
+  useEffect(() => {
+    async function loadSavedSeo() {
+      try {
+        const { createClient } = await import("@/lib/supabase/client");
+        const supabase = createClient();
+        const { data } = await supabase
+          .from("pages")
+          .select("slug, title, meta_title, meta_description, canonical_url, og_image_url");
+        if (data && data.length > 0) {
+          setPages((prev) =>
+            prev.map((page) => {
+              const saved = data.find((d) => d.slug === page.slug);
+              if (!saved) return page;
+              return {
+                slug: page.slug,
+                title: saved.title || page.title,
+                meta_title: saved.meta_title || page.meta_title,
+                meta_description: saved.meta_description || page.meta_description,
+                canonical_url: saved.canonical_url || page.canonical_url,
+                og_image_url: saved.og_image_url || page.og_image_url,
+              };
+            })
+          );
+        }
+      } catch (err) {
+        console.error("Failed to load SEO metadata:", err);
+      }
+    }
+    loadSavedSeo();
+  }, []);
 
   const currentPage = pages.find((p) => p.slug === selectedSlug) || pages[0];
 

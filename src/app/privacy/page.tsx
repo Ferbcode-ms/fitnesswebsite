@@ -6,6 +6,9 @@ export const metadata: Metadata = {
   title: "Privacy Policy",
   description:
     "Official privacy policy detailing our data collection, health information safeguards, and individual data subject rights under Qatar PDPPL Law No. 13 of 2016.",
+  alternates: {
+    canonical: "/privacy",
+  },
 };
 
 export default function PrivacyPage() {

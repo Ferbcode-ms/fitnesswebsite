@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { HeroSection } from "@/components/sections/home/HeroSection";
 import { ComparisonSection } from "@/components/sections/home/ComparisonSection";
 import { TestimonialsBentoSection } from "@/components/sections/home/TestimonialsBentoSection";
@@ -6,9 +7,30 @@ import { ProgrammeFolderCardsSection } from "@/components/sections/home/Programm
 import { CoachBioSection } from "@/components/sections/home/CoachBioSection";
 import { PressStripSection } from "@/components/sections/home/PressStripSection";
 import { BottomSplitCtaSection } from "@/components/sections/home/BottomSplitCtaSection";
-import { getPageSections, getClasses, getTestimonials, getSiteSettings } from "@/lib/cms/queries";
+import { getPageSections, getClasses, getTestimonials, getSiteSettings, buildPageMetadata } from "@/lib/cms/queries";
 
 export const revalidate = 3600; // ISR: 1 hour cache with on-demand revalidation on CMS publish
+
+const defaultMetadata: Metadata = {
+  title: {
+    absolute: "judyyamout | Private One-to-One Personal Training in the Comfort of Your Home",
+  },
+  description:
+    "Exclusive 1-on-1 home personal fitness training in Doha, Qatar by Judy Yamout (IFBB Elite Pro Athlete). Personalized strength, fat loss, mobility, and wellness.",
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    title: "judyyamout | Private One-to-One Personal Training in Doha",
+    description:
+      "Exclusive 1-on-1 home personal fitness training in Doha, Qatar by Judy Yamout (IFBB Elite Pro Athlete).",
+    url: "/",
+  },
+};
+
+export function generateMetadata() {
+  return buildPageMetadata("home", defaultMetadata);
+}
 
 /**
  * Complete Homepage Composition

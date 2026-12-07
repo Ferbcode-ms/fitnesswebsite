@@ -15,13 +15,13 @@ export default function AdminSiteSettings() {
   // Form fields
   const [businessName, setBusinessName] = useState("judyyamout");
   const [coachName, setCoachName] = useState("Judy Yamout");
-  const [tagline, setTagline] = useState("Helping Women Build Confidence, Dream Body & Health");
+  const [tagline, setTagline] = useState("Private One-to-One Personal Training in the Comfort of Your Home");
   const [description, setDescription] = useState(
-    "Personalised women's fitness coaching by Judy Yamout (IFBB Elite Pro Athlete), offering online coaching worldwide and in-person training in Doha to build strength, confidence, and dream physique."
+    "Exclusive one-to-one home personal fitness training in Doha, Qatar by Judy Yamout (IFBB Elite Pro Athlete). Delivering customized strength coaching, body recomposition, and competition posing directly to your doorstep."
   );
   const [contactEmail, setContactEmail] = useState("coach@fitness.com");
-  const [phoneNumber, setPhoneNumber] = useState("+1 (555) 234-5678");
-  const [location, setLocation] = useState("Doha, Qatar & Online Worldwide");
+  const [phoneNumber, setPhoneNumber] = useState("+974 ");
+  const [location, setLocation] = useState("Doha, Qatar (In-Home Service Across Doha)");
   const [logoUrl, setLogoUrl] = useState("");
 
   const [instagramUrl, setInstagramUrl] = useState("https://www.instagram.com/coach_jy_/");
@@ -53,7 +53,7 @@ export default function AdminSiteSettings() {
           if (data.phone_number && !data.phone_number.startsWith("[")) {
             setPhoneNumber(data.phone_number);
           }
-          if (data.location && !data.location.startsWith("[")) {
+          if (data.location && !data.location.startsWith("[") && !/studio|online/i.test(data.location)) {
             setLocation(data.location);
           }
           if (data.logo_url) {
@@ -167,11 +167,13 @@ export default function AdminSiteSettings() {
         <AdminCard title="Brand & Coach Identity">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
             <div>
-              <label className="block font-semibold uppercase tracking-wider text-[var(--color-burgundy)] mb-1">
+              <label htmlFor="settings-business-name" className="block font-semibold uppercase tracking-wider text-[var(--color-burgundy)] mb-1">
                 Business Name
               </label>
               <input
+                id="settings-business-name"
                 type="text"
+                autoComplete="organization"
                 required
                 value={businessName}
                 onChange={(e) => setBusinessName(e.target.value)}
@@ -183,11 +185,13 @@ export default function AdminSiteSettings() {
             </div>
 
             <div>
-              <label className="block font-semibold uppercase tracking-wider text-[var(--color-burgundy)] mb-1">
+              <label htmlFor="settings-coach-name" className="block font-semibold uppercase tracking-wider text-[var(--color-burgundy)] mb-1">
                 Head Coach Name
               </label>
               <input
+                id="settings-coach-name"
                 type="text"
+                autoComplete="name"
                 required
                 value={coachName}
                 onChange={(e) => setCoachName(e.target.value)}
@@ -199,10 +203,11 @@ export default function AdminSiteSettings() {
             </div>
 
             <div>
-              <label className="block font-semibold uppercase tracking-wider text-[var(--color-burgundy)] mb-1">
+              <label htmlFor="settings-tagline" className="block font-semibold uppercase tracking-wider text-[var(--color-burgundy)] mb-1">
                 Tagline
               </label>
               <input
+                id="settings-tagline"
                 type="text"
                 required
                 value={tagline}
@@ -215,13 +220,15 @@ export default function AdminSiteSettings() {
             </div>
 
             <div>
-              <label className="block font-semibold uppercase tracking-wider text-[var(--color-burgundy)] mb-1">
+              <label htmlFor="settings-contact-email" className="block font-semibold uppercase tracking-wider text-[var(--color-burgundy)] mb-1">
                 Contact Email
               </label>
               <div className="relative">
                 <Mail className="absolute left-3 top-2.5 h-3.5 w-3.5 text-gray-400" />
                 <input
+                  id="settings-contact-email"
                   type="email"
+                  autoComplete="email"
                   required
                   value={contactEmail}
                   onChange={(e) => setContactEmail(e.target.value)}
@@ -234,13 +241,15 @@ export default function AdminSiteSettings() {
             </div>
 
             <div>
-              <label className="block font-semibold uppercase tracking-wider text-[var(--color-burgundy)] mb-1">
-                Studio Phone Number
+              <label htmlFor="settings-phone-number" className="block font-semibold uppercase tracking-wider text-[var(--color-burgundy)] mb-1">
+                Coach Phone Number
               </label>
               <div className="relative">
                 <Phone className="absolute left-3 top-2.5 h-3.5 w-3.5 text-gray-400" />
                 <input
-                  type="text"
+                  id="settings-phone-number"
+                  type="tel"
+                  autoComplete="tel"
                   required
                   value={phoneNumber}
                   onChange={(e) => setPhoneNumber(e.target.value)}
@@ -253,12 +262,13 @@ export default function AdminSiteSettings() {
             </div>
 
             <div>
-              <label className="block font-semibold uppercase tracking-wider text-[var(--color-burgundy)] mb-1">
-                Studio Location / City
+              <label htmlFor="settings-location" className="block font-semibold uppercase tracking-wider text-[var(--color-burgundy)] mb-1">
+                In-Home Service Area
               </label>
               <div className="relative">
                 <MapPin className="absolute left-3 top-2.5 h-3.5 w-3.5 text-gray-400" />
                 <input
+                  id="settings-location"
                   type="text"
                   required
                   value={location}
@@ -272,10 +282,11 @@ export default function AdminSiteSettings() {
             </div>
 
             <div className="sm:col-span-2">
-              <label className="block font-semibold uppercase tracking-wider text-[var(--color-burgundy)] mb-1">
+              <label htmlFor="settings-description" className="block font-semibold uppercase tracking-wider text-[var(--color-burgundy)] mb-1">
                 Global Business Description
               </label>
               <textarea
+                id="settings-description"
                 rows={3}
                 required
                 value={description}
@@ -288,10 +299,11 @@ export default function AdminSiteSettings() {
             </div>
 
             <div className="sm:col-span-2">
-              <label className="block font-semibold uppercase tracking-wider text-[var(--color-burgundy)] mb-1">
+              <label htmlFor="settings-footer-text" className="block font-semibold uppercase tracking-wider text-[var(--color-burgundy)] mb-1">
                 Footer Copyright & Disclaimer Note
               </label>
               <input
+                id="settings-footer-text"
                 type="text"
                 value={footerText}
                 onChange={(e) => setFooterText(e.target.value)}
@@ -315,12 +327,13 @@ export default function AdminSiteSettings() {
         <AdminCard title="Social Channels & Public Profiles">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
             <div>
-              <label className="block font-semibold uppercase tracking-wider text-[var(--color-burgundy)] mb-1">
+              <label htmlFor="settings-instagram-url" className="block font-semibold uppercase tracking-wider text-[var(--color-burgundy)] mb-1">
                 Instagram URL
               </label>
               <div className="relative">
                 <Instagram className="absolute left-3 top-2.5 h-3.5 w-3.5 text-gray-400" />
                 <input
+                  id="settings-instagram-url"
                   type="url"
                   value={instagramUrl}
                   onChange={(e) => setInstagramUrl(e.target.value)}
@@ -331,12 +344,13 @@ export default function AdminSiteSettings() {
             </div>
 
             <div>
-              <label className="block font-semibold uppercase tracking-wider text-[var(--color-burgundy)] mb-1">
+              <label htmlFor="settings-facebook-url" className="block font-semibold uppercase tracking-wider text-[var(--color-burgundy)] mb-1">
                 Facebook URL
               </label>
               <div className="relative">
                 <Facebook className="absolute left-3 top-2.5 h-3.5 w-3.5 text-gray-400" />
                 <input
+                  id="settings-facebook-url"
                   type="url"
                   value={facebookUrl}
                   onChange={(e) => setFacebookUrl(e.target.value)}

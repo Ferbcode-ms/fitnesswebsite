@@ -7,33 +7,21 @@ import { optimizeCloudinaryUrl } from "@/lib/utils";
 const faqItems: FaqItem[] = [
   {
     id: "faq-1",
-    question: "I'VE NEVER LIFTED WEIGHTS BEFORE. ARE THESE PROGRAMMES SUITABLE FOR BEGINNERS?",
+    question: "I'VE NEVER LIFTED WEIGHTS BEFORE. CAN I START IN-HOME PERSONAL TRAINING?",
     answer:
-      "Yes, absolutely. Over 60% of our clients begin with zero formal strength training experience. Every movement is regressed to your current baseline, and we prioritize joint safety, proper bracing, and barbell/dumbbell mechanics before adding load.",
+      "Yes, absolutely. Many clients begin with zero formal strength training background. Every movement is matched to your starting fitness level, prioritizing joint safety, breathing, and solid form before adding load.",
   },
   {
     id: "faq-2",
-    question: "WHAT IS THE DIFFERENCE BETWEEN ONLINE COACHING AND IN-PERSON TRAINING?",
+    question: "WHAT IS INCLUDED IN PRIVATE 1-ON-1 IN-HOME TRAINING?",
     answer:
-      "In-person training takes place in our private studio suite with hands-on coaching, tactile cues, and instant feedback. Online coaching delivers your customized programming through our dedicated app with weekly video form reviews, metrics check-ins, and daily WhatsApp messaging.",
+      "Coach Judy Yamout travels directly to your home in Doha with resistance bands, portable weights, and mobility gear, providing personalized strength programming, posture correction, and direct accountability in total privacy.",
   },
   {
     id: "faq-3",
-    question: "HOW MANY DAYS PER WEEK DO I NEED TO COMMIT TO SEE RESULTS?",
+    question: "HOW MANY SESSIONS PER WEEK ARE RECOMMENDED?",
     answer:
-      "Most of our clients achieve outstanding body recomposition and strength gains with 3 to 4 focused 45-minute training sessions per week. We build schedules around your real life, not an unrealistic gym marathon.",
-  },
-  {
-    id: "faq-4",
-    question: "DO YOU PROVIDE MEAL PLANS OR RESTRICTIVE DIETS?",
-    answer:
-      "No restrictive diets or rigid meal plans that leave you feeling deprived. We teach flexible nutrition, protein optimization, and sustainable eating habits that fit family dinners, dining out, and your favourite treats.",
-  },
-  {
-    id: "faq-5",
-    question: "WHAT HAPPENS IF I TRAVEL OR GET BUSY WITH WORK?",
-    answer:
-      "Your coaching travels with you! For online clients, workouts adapt seamlessly for hotel gyms or bodyweight/band routines. For in-person clients, sessions can be rescheduled or transitioned to remote check-ins so you never lose momentum.",
+      "Most clients build noticeable strength and consistency with 2 to 3 focused 60-minute sessions per week. Your schedule is customized around work, family commitments, and recovery.",
   },
 ];
 
@@ -98,7 +86,7 @@ export function ClassesFaqSection({
               <div className="relative h-[280px] sm:h-[340px] w-full rounded-[10px] overflow-hidden border border-[var(--color-burgundy)]/20 shadow-sm mt-6">
                 <Image
                   src={imageSrc}
-                  alt="Coaching details"
+                  alt="Judy Yamout coaching a private in-home personal training session in Doha"
                   fill
                   sizes="(max-width: 1024px) 100vw, 40vw"
                   className="object-cover"

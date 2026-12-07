@@ -33,6 +33,7 @@ const EMAIL_REGEX = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-
 
 export function ContactForm() {
   const [formData, setFormData] = useState<ContactFormData>(initialData);
+  const [honeypot, setHoneypot] = useState("");
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [responseDetails, setResponseDetails] = useState<ApiResponse | null>(null);
@@ -78,6 +79,7 @@ export function ContactForm() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (status === "submitting") return;
     if (!validate()) {
       setStatus("error");
       return;
@@ -90,7 +92,7 @@ export function ContactForm() {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({ ...formData, website: honeypot }),
       });
 
       const data: ApiResponse = await res.json();
@@ -143,10 +145,9 @@ export function ContactForm() {
         {!isLiveDelivered && (
           <div className="mt-4 rounded-[8px] bg-amber-50 p-4 border border-amber-200 text-[13px] text-amber-900 leading-relaxed font-normal">
             <strong className="font-semibold block mb-1">Developer &amp; Integration Notice:</strong>
-            To deliver live emails to an external inbox, connect your email service by setting{" "}
-            <code className="bg-amber-100 px-1 py-0.5 rounded font-mono text-[12px]">RESEND_API_KEY</code> or{" "}
-            <code className="bg-amber-100 px-1 py-0.5 rounded font-mono text-[12px]">CONTACT_EMAIL_WEBHOOK</code>{" "}
-            in your <code className="bg-amber-100 px-1 py-0.5 rounded font-mono text-[12px]">.env.local</code> file.
+            To deliver live emails to an external inbox, configure{" "}
+            <code className="bg-amber-100 px-1 py-0.5 rounded font-mono text-[12px]">RESEND_API_KEY</code>{" "}
+            in your environment variables.
           </div>
         )}
 
@@ -166,6 +167,19 @@ export function ContactForm() {
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-5 text-left" noValidate>
+      {/* Invisible Honeypot Anti-Spam Trap */}
+      <div className="hidden" aria-hidden="true">
+        <label htmlFor="contact-website">Website</label>
+        <input
+          id="contact-website"
+          name="website"
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
+          value={honeypot}
+          onChange={(e) => setHoneypot(e.target.value)}
+        />
+      </div>
       {status === "error" && responseDetails?.message && (
         <div
           role="alert"
@@ -189,6 +203,7 @@ export function ContactForm() {
           id="contact-fullName"
           name="fullName"
           type="text"
+          autoComplete="name"
           required
           aria-required="true"
           aria-invalid={Boolean(fieldErrors.fullName)}
@@ -222,6 +237,7 @@ export function ContactForm() {
             id="contact-email"
             name="email"
             type="email"
+            autoComplete="email"
             required
             aria-required="true"
             aria-invalid={Boolean(fieldErrors.email)}
@@ -253,6 +269,7 @@ export function ContactForm() {
             id="contact-phone"
             name="phone"
             type="tel"
+            autoComplete="tel"
             value={formData.phone}
             onChange={handleChange}
             placeholder="(555) 000-0000"

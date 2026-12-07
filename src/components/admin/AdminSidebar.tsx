@@ -8,9 +8,9 @@ import {
   UserCheck,
   Sparkles,
   HeartHandshake,
+  Layers,
   MessageSquareQuote,
   CalendarCheck,
-  Mail,
   Search,
   Image as ImageIcon,
   Settings,
@@ -30,12 +30,12 @@ interface NavItem {
 const navItems: NavItem[] = [
   { label: "Overview", href: "/admin", icon: LayoutDashboard },
   { label: "Homepage Editor", href: "/admin/homepage", icon: Home },
-  { label: "About Page", href: "/admin/about", icon: UserCheck },
+  { label: "Home Program Cards", href: "/admin/classes", icon: Layers },
   { label: "Personal Training", href: "/admin/services", icon: HeartHandshake },
   { label: "Packages & Pricing", href: "/admin/single-service", icon: Sparkles },
+  { label: "About Page", href: "/admin/about", icon: UserCheck },
   { label: "Testimonials", href: "/admin/testimonials", icon: MessageSquareQuote },
   { label: "Bookings & Enquiries", href: "/admin/appointments", icon: CalendarCheck },
-  { label: "Contact Info", href: "/admin/contact", icon: Mail },
   { label: "SEO & Meta", href: "/admin/seo", icon: Search },
   { label: "Media Library", href: "/admin/media", icon: ImageIcon },
   { label: "Site Settings", href: "/admin/settings", icon: Settings },
@@ -70,14 +70,14 @@ export function AdminSidebar({ isOpen, onClose }: AdminSidebarProps) {
         <div className="flex h-16 items-center justify-between border-b border-[#E8DFD8] px-6">
           <Link href="/admin" className="flex items-center gap-2.5">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--color-burgundy)] text-white font-bold text-sm tracking-wider">
-              AG
+              JY
             </div>
             <div>
               <span className="font-[family-name:var(--font-heading)] text-lg tracking-wider text-[var(--color-burgundy)] font-bold">
-                CMS DASHBOARD
+                judyyamout
               </span>
               <span className="block text-[10px] uppercase tracking-wider font-mono text-[var(--color-burgundy)]/60 -mt-1">
-                Women&apos;s Coaching
+                Doha In-Home CMS
               </span>
             </div>
           </Link>

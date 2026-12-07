@@ -1,17 +1,15 @@
 import { createServerClient } from "@supabase/ssr";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
+import { createAdminClient } from "./admin";
 
 /**
- * Creates a public, cookie-free Supabase client for public queries.
- * Prevents dynamic opting out of Next.js App Router caching & ISR.
+ * Creates a public, cookie-free Supabase client using the anon key so RLS policies
+ * strictly control public reads (published items only).
  */
 export function createPublicClient() {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "https://placeholder-project.supabase.co";
-  const supabaseKey =
-    process.env.SUPABASE_SERVICE_ROLE_KEY ||
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
-    "placeholder-anon-key";
+  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "placeholder-anon-key";
 
   return createSupabaseClient(supabaseUrl, supabaseKey, {
     auth: {
@@ -63,4 +61,34 @@ export function isSupabaseConfigured(): boolean {
     !url.includes("your-project-id") &&
     key !== "placeholder-anon-key"
   );
+}
+
+/**
+ * Verifies an authenticated session AND confirms the user exists in `public.admin_profiles`.
+ * Returns `{ user, db }` where `db` has service-role privileges only after admin verification,
+ * or `null` when unauthenticated or lacking an admin profile.
+ */
+export async function requireAdmin() {
+  const supabase = await createClient();
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser();
+
+  if (authError || !user) {
+    return null;
+  }
+
+  const db = process.env.SUPABASE_SERVICE_ROLE_KEY ? createAdminClient() : supabase;
+  const { data: profile } = await db
+    .from("admin_profiles")
+    .select("role")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  if (!profile) {
+    return null;
+  }
+
+  return { user, db, role: profile.role as string };
 }

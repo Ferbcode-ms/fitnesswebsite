@@ -50,6 +50,10 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
+  icons: {
+    icon: "/icon.svg",
+    apple: "/apple-icon.svg",
+  },
   title: {
     default: `${siteConfig.businessName} | ${siteConfig.tagline}`,
     template: `%s | ${siteConfig.businessName}`,
@@ -110,6 +114,7 @@ export default async function RootLayout({
   return (
     <html
       lang="en"
+      data-scroll-behavior="smooth"
       className={`${lilitaOne.variable} ${sometypeMono.variable} ${roboto.variable} ${laBelleAurore.variable} no-scrollbar`}
     >
       <head>

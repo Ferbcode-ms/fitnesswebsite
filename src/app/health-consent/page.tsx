@@ -6,6 +6,9 @@ export const metadata: Metadata = {
   title: "Health Screening & Informed Consent",
   description:
     "Pre-participation health screening standards, Physical Activity Readiness Questionnaire (PAR-Q+) guidelines, and emergency medical authorization under Qatar standards.",
+  alternates: {
+    canonical: "/health-consent",
+  },
 };
 
 export default function HealthConsentPage() {

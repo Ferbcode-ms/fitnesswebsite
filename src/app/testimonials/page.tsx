@@ -4,13 +4,13 @@ import { EditorialHeading } from "@/components/ui/EditorialHeading";
 import { ClientStoriesSliderSection, type StorySlideItem } from "@/components/sections/testimonials/ClientStoriesSliderSection";
 import { BottomSplitCtaSection } from "@/components/sections/home/BottomSplitCtaSection";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { getTestimonials } from "@/lib/cms/queries";
+import { getTestimonials, buildPageMetadata } from "@/lib/cms/queries";
 import { optimizeCloudinaryUrl } from "@/lib/utils";
 import { MapPin } from "lucide-react";
 
 export const revalidate = 3600;
 
-export const metadata: Metadata = {
+const defaultMetadata: Metadata = {
   title: "Client Testimonials & Success Stories",
   description:
     "Real client reviews and success stories from women training 1-on-1 at home in Doha with Coach Judy Yamout.",
@@ -24,6 +24,10 @@ export const metadata: Metadata = {
     url: "/testimonials",
   },
 };
+
+export function generateMetadata() {
+  return buildPageMetadata("testimonials", defaultMetadata);
+}
 
 const FALLBACK_PORTRAITS = [
   "/images/avatar-1.jpg",

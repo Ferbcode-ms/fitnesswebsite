@@ -21,8 +21,6 @@ interface BookingFormData {
 interface ApiResponse {
   success: boolean;
   message: string;
-  whatsappUrl?: string;
-  adminPhone?: string;
   errors?: Record<string, string>;
   details?: Partial<BookingFormData>;
 }
@@ -74,6 +72,7 @@ function AppointmentFormContent() {
   });
 
   const [termsAgreed, setTermsAgreed] = useState(false);
+  const [honeypot, setHoneypot] = useState("");
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [responseDetails, setResponseDetails] = useState<ApiResponse | null>(null);
@@ -105,8 +104,8 @@ function AppointmentFormContent() {
       errors.email = "Please enter a valid email address.";
     }
 
-    if (!formData.phone.trim()) {
-      errors.phone = "Phone or WhatsApp number is required.";
+    if (!formData.phone.trim() || formData.phone.replace(/\D/g, "").length < 6) {
+      errors.phone = "Please enter a valid phone number (at least 6 digits).";
     }
 
     if (!formData.serviceLocation.trim()) {
@@ -137,6 +136,7 @@ function AppointmentFormContent() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (status === "submitting") return;
     if (!validate()) {
       setStatus("error");
       return;
@@ -151,6 +151,7 @@ function AppointmentFormContent() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...formData,
+          website: honeypot,
           termsAgreed,
         }),
       });
@@ -168,14 +169,6 @@ function AppointmentFormContent() {
 
       setStatus("success");
       setResponseDetails(data);
-
-      if (data.whatsappUrl) {
-        try {
-          window.open(data.whatsappUrl, "_blank", "noopener,noreferrer");
-        } catch {
-          // Fallback button shown below if popup is blocked
-        }
-      }
     } catch {
       setStatus("error");
       setResponseDetails({
@@ -224,19 +217,7 @@ function AppointmentFormContent() {
           </div>
         </div>
 
-        <div className="mt-8 flex flex-col sm:flex-row gap-3">
-          {responseDetails.whatsappUrl && (
-            <Button
-              href={responseDetails.whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              variant="primary"
-              size="lg"
-              className="font-[family-name:var(--font-display)] tracking-[var(--tracking-display)]"
-            >
-              Open WhatsApp With Coach
-            </Button>
-          )}
+        <div className="mt-8">
           <Button
             type="button"
             variant="secondary"
@@ -275,6 +256,19 @@ function AppointmentFormContent() {
       )}
 
       <form onSubmit={handleSubmit} noValidate className="space-y-8">
+        {/* Invisible Honeypot Anti-Spam Trap */}
+        <div className="hidden" aria-hidden="true">
+          <label htmlFor="booking-website">Website</label>
+          <input
+            id="booking-website"
+            name="website"
+            type="text"
+            tabIndex={-1}
+            autoComplete="off"
+            value={honeypot}
+            onChange={(e) => setHoneypot(e.target.value)}
+          />
+        </div>
         {/* Row 1: Name & Phone */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-7">
           <div>
@@ -285,6 +279,7 @@ function AppointmentFormContent() {
               id="booking-name"
               name="fullName"
               type="text"
+              autoComplete="name"
               required
               value={formData.fullName}
               onChange={handleChange}
@@ -304,6 +299,7 @@ function AppointmentFormContent() {
               id="booking-phone"
               name="phone"
               type="tel"
+              autoComplete="tel"
               required
               value={formData.phone}
               onChange={handleChange}
@@ -326,6 +322,7 @@ function AppointmentFormContent() {
               id="booking-email"
               name="email"
               type="email"
+              autoComplete="email"
               required
               value={formData.email}
               onChange={handleChange}

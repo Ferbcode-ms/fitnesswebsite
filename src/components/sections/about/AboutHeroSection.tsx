@@ -23,7 +23,7 @@ export function AboutHeroSection({ headline, subheadline, imageSrc: customImage,
           <div className="lg:col-span-5 relative min-h-[420px] lg:min-h-full w-full bg-[var(--color-burgundy)]/15">
             <Image
               src={currentImage}
-              alt="Coach portrait"
+              alt={`${currentCoachName} — IFBB Elite Pro Athlete and private female personal trainer in Doha, Qatar`}
               fill
               priority
               sizes="(max-width: 1024px) 100vw, 42vw"
@@ -39,8 +39,8 @@ export function AboutHeroSection({ headline, subheadline, imageSrc: customImage,
               </span>
 
               <EditorialHeading
-                as="h2"
-                size="h2"
+                as="h1"
+                size="h1"
                 className="mt-4 text-[var(--color-burgundy)] leading-[0.98]"
               >
                 {headline ? headline : <>WE TRAIN TO <em>be</em> STRONGER.</>}
@@ -89,8 +89,8 @@ export function AboutHeroSection({ headline, subheadline, imageSrc: customImage,
           </span>
 
           <EditorialHeading
-            as="h2"
-            size="h2"
+            as="h1"
+            size="h1"
             className="mt-4 text-[var(--color-burgundy)] leading-[0.98]"
           >
             {headline ? headline : <>WE TRAIN TO <em>be</em> STRONGER.</>}

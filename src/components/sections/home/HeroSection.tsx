@@ -56,7 +56,7 @@ export function HeroSection({
         <div className="absolute inset-0 z-0">
           <Image
             src={optimizeCloudinaryUrl(imageSrc, { width: 1600 }) || imageSrc}
-            alt="Hero background"
+            alt="Judy Yamout delivering private one-to-one in-home personal training in Doha, Qatar"
             fill
             priority
             sizes="100vw"

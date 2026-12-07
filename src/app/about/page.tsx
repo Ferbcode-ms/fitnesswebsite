@@ -8,11 +8,11 @@ import { BottomSplitCtaSection } from "@/components/sections/home/BottomSplitCta
 import { Container } from "@/components/ui/Container";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { siteConfig } from "@/config/site";
-import { getTestimonials, getPageSections, getSiteSettings } from "@/lib/cms/queries";
+import { getTestimonials, getPageSections, getSiteSettings, buildPageMetadata } from "@/lib/cms/queries";
 
 export const revalidate = 3600;
 
-export const metadata: Metadata = {
+const defaultMetadata: Metadata = {
   title: "About Our Coach & Philosophy",
   description:
     `Meet ${siteConfig.coachName}, head coach and founder. Learn our evidence-based female strength philosophy, qualifications, and empowering training methodology.`,
@@ -26,6 +26,10 @@ export const metadata: Metadata = {
     url: "/about",
   },
 };
+
+export function generateMetadata() {
+  return buildPageMetadata("about", defaultMetadata);
+}
 
 export default async function AboutPage() {
   const [cmsTestimonials, sections, settings] = await Promise.all([
@@ -50,6 +54,7 @@ export default async function AboutPage() {
 
   return (
     <>
+      <JsonLd type="about" />
       <JsonLd
         type="breadcrumbs"
         breadcrumbs={[
@@ -100,7 +105,10 @@ export default async function AboutPage() {
         </section>
       )}
 
-      <BottomSplitCtaSection />
+      <BottomSplitCtaSection
+        secondaryCtaText="View Packages & Pricing"
+        secondaryCtaHref="/pricing"
+      />
     </>
   );
 }

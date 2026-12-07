@@ -99,7 +99,7 @@ export function ClientStoriesSliderSection({ slides }: ClientStoriesSliderSectio
               >
                 <Image
                   src={item.image_url}
-                  alt={item.client_name}
+                  alt={`${item.client_name} — ${item.client_role} in ${item.location}`}
                   fill
                   sizes="(max-width: 640px) 82vw, 375px"
                   className="object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
